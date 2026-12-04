@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RelvStudio+ · Relvia Studios</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#050403; --card:#120e09; --surface-light:#1c150d; --border:#2a2018; --border-soft:#1c1610;
+  --gold-start:#f2c766; --gold-end:#b9832f; --gold:#e0b158;
+  --text:#f5f1ea; --soft:#d8d0c0; --muted:#a89e8f; --muted-soft:#6b6255;
+  --font-display:"Playfair Display",serif; --font-body:"Inter",sans-serif;
+}
+*{ margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
+body{
+  background:
+    radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.14), transparent 60%),
+    var(--bg);
+  color:var(--text); min-height:100vh;
+}
+a{ text-decoration:none; color:inherit; }
+button{ cursor:pointer; border:none; font:inherit; }
+
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:16px 24px; border-bottom:1px solid var(--border-soft);
+  background:rgba(5,5,5,.82); backdrop-filter:blur(20px);
+  position:sticky; top:0; z-index:10;
+}
+.brand{ display:flex; align-items:center; gap:12px; font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--gold); }
+.back{ font-size:14px; color:var(--muted); font-weight:600; }
+.back:hover{ color:var(--text); }
+
+main{ max-width:920px; margin:0 auto; padding:56px 24px 72px; display:flex; flex-direction:column; align-items:center; gap:36px; }
+.hero{ text-align:center; }
+.kicker{ font-size:11px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; font-weight:800; margin-bottom:14px; }
+h1{ font-family:var(--font-display); font-size:clamp(40px,7vw,56px); font-weight:600; }
+.hero p{ margin-top:12px; font-size:18px; color:var(--muted); }
+
+.plans{ display:flex; flex-wrap:wrap; gap:28px; width:100%; }
+.plan{
+  flex:1 1 320px; background:var(--card); border:1px solid var(--border); border-radius:18px;
+  padding:32px; display:flex; flex-direction:column; gap:20px;
+}
+.plan.plus{ border:2px solid var(--gold); }
+.plan-name{ font-size:20px; font-weight:600; }
+.plus .plan-name{ color:var(--gold); }
+.price{ font-size:36px; font-weight:600; margin-top:8px; }
+.price small{ font-size:16px; color:var(--muted); font-weight:400; }
+ul{ list-style:none; display:flex; flex-direction:column; gap:12px; font-size:15px; color:var(--soft); }
+.plus ul{ color:var(--text); }
+li{ display:flex; gap:10px; line-height:1.5; }
+li::before{ content:""; flex:none; width:8px; height:8px; margin-top:7px; border-radius:50%; background:var(--gold); }
+
+.btn{ margin-top:auto; min-height:48px; border-radius:10px; font-size:14px; font-weight:800; padding:0 20px; }
+.btn.ghost{ border:1px solid #3a3424; background:transparent; color:var(--text); cursor:default; }
+.btn.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; }
+.btn.gold:hover:not(:disabled){ opacity:.88; }
+.btn:disabled{ opacity:.55; cursor:wait; }
+.btn:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
+#status{ min-height:22px; font-size:14px; color:var(--muted); text-align:center; }
+#status.error{ color:#ff8a8f; }
+.note{ font-size:14px; color:var(--muted-soft); text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="studios/index.html">
+    <svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0b0b0b"/><g fill="none" stroke="#c9a24b" stroke-width="84"><path d="M300 780V250H540A140 140 0 0 1 540 530H300"/><path d="M500 530L680 780"/></g><g stroke="#c9a24b" stroke-width="40"><path d="M770 230V350"/><path d="M710 290H830"/></g></svg>
+    Relvia Studios
+  </a>
+  <a class="back" href="studios/index.html">Back to studios</a>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="kicker">Relvia Studios</div>
+    <h1>RelvStudio+</h1>
+    <p>Bring your crew into the studio.</p>
+  </div>
+
+  <div class="plans">
+    <section class="plan" aria-labelledby="free-name">
+      <div>
+        <p class="plan-name" id="free-name">Free</p>
+        <p class="price">$0</p>
+      </div>
+      <ul>
+        <li>Solo studio, 4 hours a day</li>
+        <li>Script panel and shot list</li>
+        <li>Record and save your takes</li>
+        <li>Share a project link for feedback</li>
+      </ul>
+      <button class="btn ghost" id="freeBtn" type="button" disabled>Your current plan</button>
+    </section>
+
+    <section class="plan plus" aria-labelledby="plus-name">
+      <div>
+        <p class="plan-name" id="plus-name">RelvStudio+</p>
+        <p class="price">$15 <small>/ month</small></p>
+      </div>
+      <ul>
+        <li>Everything in Free</li>
+        <li>Live voice and video calls with your crew</li>
+        <li>Longer studio sessions</li>
+        <li>More storage for your takes</li>
+        <li>Priority when a studio is busy</li>
+      </ul>
+      <button class="btn gold" id="upgradeBtn" type="button" disabled>Loading…</button>
+    </section>
+  </div>
+
+  <p id="status" role="status"></p>
+  <p class="note">Editing and VFX tools are on the way.</p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://nqcbhpqzzwjgkusfbexo.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xY2JocHF6endqZ2t1c2ZiZXhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNjY1NjEsImV4cCI6MjA5ODk0MjU2MX0.BphyIGT-X9ctYVvfYXw_ldo5XGguNv5j-zDiGBPrCVU";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const upgradeBtn = document.getElementById("upgradeBtn");
+const freeBtn = document.getElementById("freeBtn");
+const statusEl = document.getElementById("status");
+
+function setStatus(text, isError = false){
+  statusEl.textContent = text;
+  statusEl.classList.toggle("error", isError);
+}
+
+async function init(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session){
+    window.location.href = "/login.html";
+    return;
+  }
+
+  // my_usage_today() returns the user's plan, so the page can show the right state.
+  const { data, error } = await sb.rpc("my_usage_today");
+  if (error){
+    setStatus("Couldn't load your plan. Refresh to try again.", true);
+    upgradeBtn.textContent = "Upgrade to RelvStudio+";
+    upgradeBtn.disabled = false;
+    return;
+  }
+
+  const plan = data?.[0]?.plan ?? "free";
+  if (plan === "plus"){
+    upgradeBtn.textContent = "You're on RelvStudio+";
+    upgradeBtn.disabled = true;
+    freeBtn.textContent = "Included in your plan";
+    setStatus("Thanks for being a RelvStudio+ member.");
+  } else {
+    upgradeBtn.textContent = "Upgrade to RelvStudio+";
+    upgradeBtn.disabled = false;
+    freeBtn.textContent = "Your current plan";
+  }
+}
+
+upgradeBtn.addEventListener("click", async () => {
+  upgradeBtn.disabled = true;
+  upgradeBtn.textContent = "Opening checkout…";
+  setStatus("");
+
+  try {
+    const { data, error } = await sb.functions.invoke("create-checkout");
+    if (error) throw error;
+    if (!data?.url) throw new Error("No checkout link returned.");
+    window.location.href = data.url;
+  } catch (e) {
+    console.error(e);
+    setStatus("Couldn't start checkout. Try again in a moment.", true);
+    upgradeBtn.textContent = "Upgrade to RelvStudio+";
+    upgradeBtn.disabled = false;
+  }
+});
+
+init();
+</script>
+</body>
+</html>
