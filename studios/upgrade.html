@@ -20,9 +20,7 @@
 }
 *{ margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
 body{
-  background:
-    radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.14), transparent 60%),
-    var(--bg);
+  background:radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.14), transparent 60%), var(--bg);
   color:var(--text); min-height:100vh;
 }
 a{ text-decoration:none; color:inherit; }
@@ -144,7 +142,6 @@ async function init(){
     return;
   }
 
-  // my_usage_today() returns the user's plan, so the page can show the right state.
   const { data, error } = await sb.rpc("my_usage_today");
   if (error){
     setStatus("Couldn't load your plan. Refresh to try again.", true);
@@ -177,8 +174,14 @@ upgradeBtn.addEventListener("click", async () => {
     if (!data?.url) throw new Error("No checkout link returned.");
     window.location.href = data.url;
   } catch (e) {
-    console.error(e);
-    setStatus("Couldn't start checkout. Try again in a moment.", true);
+    let code = "";
+    try { code = (await e.context?.json())?.error || ""; } catch {}
+    console.error("checkout error:", code, e);
+
+    if (code === "not_signed_in"){ window.location.href = "/login.html"; return; }
+    if (code === "already_plus"){ init(); return; }
+
+    setStatus("Couldn't start checkout" + (code ? ` (${code})` : "") + ". Check the function logs.", true);
     upgradeBtn.textContent = "Upgrade to RelvStudio+";
     upgradeBtn.disabled = false;
   }
