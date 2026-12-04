@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set · Relvia Studios</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#050403; --card:#120e09; --surface-light:#1c150d; --border:#2a2018; --border-soft:#1c1610;
+  --gold-start:#f2c766; --gold-end:#b9832f; --gold:#e0b158;
+  --text:#f5f1ea; --soft:#d8d0c0; --muted:#a89e8f; --muted-soft:#6b6255;
+  --busy:#ff8a8f; --rec:#e0574f;
+  --font-display:"Playfair Display",serif; --font-body:"Inter",sans-serif; --font-mono:"JetBrains Mono",monospace;
+}
+*{ margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
+body{
+  background:radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.12), transparent 60%), var(--bg);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column;
+}
+button{ cursor:pointer; border:none; font:inherit; }
+a{ text-decoration:none; color:inherit; }
+
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  padding:14px 24px; border-bottom:1px solid var(--border-soft); background:rgba(5,5,5,.85);
+}
+.brand{ display:flex; align-items:center; gap:12px; }
+.set-title{ font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--gold); }
+.set-kind{ font-size:13px; color:var(--muted); }
+.header-right{ display:flex; align-items:center; gap:18px; }
+.rec-status{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
+.rec-status .dot{ width:9px; height:9px; border-radius:50%; background:var(--gold); }
+.rec-status.live .dot{ background:var(--rec); animation:blink 1.4s infinite; }
+@keyframes blink{ 0%,100%{opacity:1} 50%{opacity:.25} }
+.time-left{ font-family:var(--font-mono); font-size:15px; color:var(--text); }
+.time-left span{ color:var(--muted); font-size:12px; margin-right:6px; font-family:var(--font-body); font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
+.leave{
+  height:42px; padding:0 18px; border-radius:10px; border:1px solid #3a3424; background:transparent; color:var(--text);
+  font-size:14px; font-weight:700;
+}
+.leave:hover{ border-color:var(--gold); color:var(--gold); }
+.leave:disabled{ opacity:.5; cursor:wait; }
+
+main{
+  flex:1; display:grid; grid-template-columns:280px 1fr 280px; min-height:0;
+}
+@media(max-width:900px){ main{ grid-template-columns:1fr; } }
+
+.panel{ padding:20px; display:flex; flex-direction:column; gap:12px; min-height:0; }
+.panel.left{ border-right:1px solid var(--border-soft); }
+.panel.right{ border-left:1px solid var(--border-soft); }
+.label{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:800; }
+.card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; font-size:14px; }
+
+.script{
+  flex:1; min-height:260px; width:100%; resize:none; background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:14px; color:var(--soft); font-size:14px; line-height:1.7;
+}
+.script:focus{ outline:none; border-color:var(--gold); }
+.hint{ font-size:12px; color:var(--muted-soft); line-height:1.5; }
+
+.stage{ padding:20px; display:flex; flex-direction:column; gap:16px; min-height:0; }
+.screen{
+  flex:1; min-height:320px; position:relative; border-radius:16px; overflow:hidden;
+  background:linear-gradient(135deg,#1a140c,#070504 70%); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+}
+.screen .slate{ position:absolute; top:14px; left:16px; font-family:var(--font-mono); font-size:11px; color:var(--gold); letter-spacing:1px; }
+.screen .empty-msg{ color:var(--muted); font-size:15px; text-align:center; padding:24px; line-height:1.6; }
+
+.tiles{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:14px; min-height:320px; }
+.tile{
+  position:relative; border-radius:14px; border:1px solid var(--border); background:#0d0a07;
+  display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; min-height:200px;
+}
+.tile .name{ position:absolute; left:14px; bottom:12px; color:var(--text); font-size:14px; font-weight:600; }
+.tile .role{ position:absolute; right:12px; top:12px; font-size:12px; padding:4px 10px; border-radius:8px; background:#2a2314; color:var(--gold); }
+
+.controls{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+.ctrl{
+  height:46px; padding:0 20px; border-radius:10px; border:1px solid #3a3424; background:var(--card);
+  color:var(--text); font-size:14px; font-weight:600;
+}
+.ctrl:disabled{ opacity:.45; cursor:not-allowed; }
+.ctrl.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; border:none; font-weight:800; }
+
+.take{ display:flex; justify-content:space-between; font-size:14px; }
+.take span:last-child{ color:var(--muted); font-family:var(--font-mono); font-size:12px; }
+
+.upsell{ border-color:var(--gold-end); }
+.upsell p{ font-size:13px; color:var(--soft); line-height:1.6; margin:6px 0 12px; }
+.upsell a{
+  display:inline-block; font-size:13px; font-weight:800; padding:9px 16px; border-radius:10px;
+  background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000;
+}
+
+#notice{
+  position:fixed; inset:0; background:rgba(5,4,3,.92); display:none; align-items:center; justify-content:center;
+  flex-direction:column; gap:12px; text-align:center; padding:24px; z-index:100;
+}
+#notice.show{ display:flex; }
+#notice h2{ font-family:var(--font-display); font-size:30px; font-weight:600; }
+#notice p{ color:var(--muted); font-size:15px; }
+
+#status{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--muted); background:var(--card); padding:8px 14px; border-radius:10px; display:none; }
+#status.show{ display:block; }
+#status.error{ color:var(--busy); }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:18px;">
+    <a class="brand" href="lobby.html" aria-label="Back to sets">
+      <svg width="30" height="30" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0b0b0b"/><g fill="none" stroke="#c9a24b" stroke-width="84"><path d="M300 780V250H540A140 140 0 0 1 540 530H300"/><path d="M500 530L680 780"/></g><g stroke="#c9a24b" stroke-width="40"><path d="M770 230V350"/><path d="M710 290H830"/></g></svg>
+    </a>
+    <div>
+      <div class="set-title" id="setName">Loading…</div>
+      <div class="set-kind" id="setKind"></div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="rec-status" id="recStatus"><span class="dot"></span><span id="recText">Ready</span></div>
+    <div class="time-left"><span>Time left</span><b id="timeLeft">--:--</b></div>
+    <button class="leave" id="leaveBtn" type="button">Leave set</button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel left">
+    <div class="label">Script</div>
+    <textarea class="script" id="script" placeholder="Write your scene notes here. These are not saved yet."></textarea>
+    <div class="hint">Scratch notes for this session. Saving projects comes later.</div>
+  </aside>
+
+  <section class="stage" id="stage"></section>
+
+  <aside class="panel right" id="sidePanel"></aside>
+</main>
+
+<div id="notice">
+  <h2 id="noticeTitle"></h2>
+  <p id="noticeText"></p>
+</div>
+<div id="status" role="status"></div>
+
+<script>
+const SUPABASE_URL = "https://nqcbhpqzzwjgkusfbexo.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xY2JocHF6endqZ2t1c2ZiZXhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNjY1NjEsImV4cCI6MjA5ODk0MjU2MX0.BphyIGT-X9ctYVvfYXw_ldo5XGguNv5j-zDiGBPrCVU";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const params = new URLSearchParams(location.search);
+const sessionId = params.get("session");
+const studioId = params.get("studio");
+
+let plan = "free";
+let secondsLeft = null;     // seconds left as of the last heartbeat
+let syncedAt = 0;           // Date.now() when that value was received
+let leaving = false;
+let heartbeatTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function setStatus(text, isError = false){
+  const el = $("status");
+  el.textContent = text;
+  el.classList.toggle("error", isError);
+  el.classList.toggle("show", !!text);
+  if (text && !isError) setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function formatTime(s){
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(sec).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function currentSecondsLeft(){
+  if (secondsLeft === null) return null;
+  return secondsLeft - (Date.now() - syncedAt) / 1000;
+}
+
+function tick(){
+  const left = currentSecondsLeft();
+  $("timeLeft").textContent = left === null ? "--:--" : formatTime(left);
+}
+
+function showNotice(title, text){
+  $("noticeTitle").textContent = title;
+  $("noticeText").textContent = text;
+  $("notice").classList.add("show");
+}
+
+// Ends this session and returns to the lobby.
+async function leave(reason){
+  if (leaving) return;
+  leaving = true;
+  clearInterval(heartbeatTimer);
+  $("leaveBtn").disabled = true;
+  try { await sb.rpc("end_session", { p_session_id: sessionId }); } catch (e) {}
+  location.href = reason ? `lobby.html?notice=${encodeURIComponent(reason)}` : "lobby.html";
+}
+
+// Called every 30 seconds. The server decides whether the session is still valid.
+async function heartbeat(){
+  if (leaving) return;
+  const { data, error } = await sb.rpc("studio_heartbeat", { p_session_id: sessionId });
+
+  if (error){
+    setStatus("Connection lost. Retrying…", true);
+    return;
+  }
+
+  if (!data || !data.ok){
+    const reason = data?.reason || "ended";
+    if (reason === "time_up"){
+      showNotice("Your time is up for this session", "Head back to the sets. Your work stays in your project.");
+    } else {
+      showNotice("This session has ended", "Your place in the set was released.");
+    }
+    leaving = true;
+    clearInterval(heartbeatTimer);
+    setTimeout(() => location.href = "lobby.html", 2500);
+    return;
+  }
+
+  secondsLeft = data.seconds_left;
+  syncedAt = Date.now();
+  tick();
+}
+
+function renderFree(){
+  $("stage").innerHTML = `
+    <div class="screen">
+      <span class="slate">SOLO · ${$("setKind").textContent.toUpperCase() || "SET"}</span>
+      <div class="empty-msg">Your set is ready.<br>Recording comes next.</div>
+    </div>
+    <div class="controls">
+      <button class="ctrl gold" type="button" disabled>Record take</button>
+      <button class="ctrl" type="button" disabled>Mic</button>
+      <button class="ctrl" type="button" disabled>Camera</button>
+    </div>`;
+
+  $("sidePanel").innerHTML = `
+    <div class="label">Takes</div>
+    <div class="card hint">Your takes will show up here after you record one.</div>
+    <div class="card upsell">
+      <div class="label">Crew calls</div>
+      <p>Live voice and video with your crew is part of RelvStudio+.</p>
+      <a href="upgrade.html">See RelvStudio+</a>
+    </div>`;
+}
+
+function renderPlus(){
+  $("recStatus").classList.remove("live");
+  $("stage").innerHTML = `
+    <div class="tiles">
+      <div class="tile"><span class="role">You</span><span class="name">You</span>Camera off</div>
+      <div class="tile"><span class="name">Waiting for crew</span></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl gold" type="button" disabled>Record take</button>
+      <button class="ctrl" type="button" disabled>Mute mic</button>
+      <button class="ctrl" type="button" disabled>Camera off</button>
+      <button class="ctrl" type="button" disabled>Share screen</button>
+    </div>
+    <div class="hint" style="text-align:center;">Live calls are still being connected.</div>`;
+
+  $("sidePanel").innerHTML = `
+    <div class="label">Crew</div>
+    <div class="card">You</div>
+    <div class="label" style="margin-top:8px;">Takes</div>
+    <div class="card hint">Your takes will show up here after you record one.</div>`;
+}
+
+async function init(){
+  if (!sessionId){
+    location.href = "lobby.html";
+    return;
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session){
+    location.href = "/login.html";
+    return;
+  }
+
+  // Set name and kind from the studios table.
+  if (studioId){
+    const { data: studio } = await sb.from("studios").select("name, kind").eq("id", studioId).maybeSingle();
+    if (studio){
+      $("setName").textContent = studio.name;
+      $("setKind").textContent = `${studio.kind.charAt(0).toUpperCase()}${studio.kind.slice(1)} set`;
+    }
+  }
+
+  // Plan decides which view to show.
+  const { data: usage } = await sb.rpc("my_usage_today");
+  plan = usage?.[0]?.plan || "free";
+  plan === "plus" ? renderPlus() : renderFree();
+
+  $("leaveBtn").addEventListener("click", () => leave());
+  $("notice").addEventListener("click", () => {});
+
+  // First heartbeat right away, then every 30 seconds.
+  await heartbeat();
+  if (!leaving){
+    heartbeatTimer = setInterval(heartbeat, 30000);
+    setInterval(tick, 1000);
+  }
+
+  // Closing the tab stops heartbeats, and the server ends the session after 90 seconds.
+}
+
+init();
+</script>
+</body>
+</html>
