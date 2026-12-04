@@ -396,7 +396,9 @@ img{ max-width:100%; display:block; }
   </a>
   <nav class="top-nav" id="topNav">
     <a class="top-nav-item" href="editor.html">Editor</a>
+    <a class="top-nav-item" href="lobby.html">Enter a studio</a>
     <a class="top-nav-item" id="myProfileNavLink" href="#">My Profile</a>
+    <a class="top-nav-item" href="upgrade.html" style="color:var(--gold);">RelvStudio+</a>
     <a class="top-nav-item" href="../watch/index.html" style="color:var(--gold);">Watch on Relvia →</a>
   </nav>
   <div style="display:flex;gap:10px;align-items:center;">
@@ -407,6 +409,8 @@ img{ max-width:100%; display:block; }
 <div class="film-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
 <div class="container">
+
+  <div id="upgradeBanner" style="display:none;margin-bottom:24px;padding:14px 18px;border:1px solid var(--gold-end);border-radius:12px;color:var(--gold);font-size:14px;"></div>
 
   <section class="sl-hero">
     <div class="sl-hero-copy">
@@ -514,6 +518,13 @@ async function initialize(){
   const { data: userData } = await supabaseClient.auth.getUser();
   if (!userData.user){ window.location.href = "/login.html"; return; }
   currentUser = userData.user;
+
+  if (new URLSearchParams(location.search).get("upgraded") === "1") {
+    const b = document.getElementById("upgradeBanner");
+    b.textContent = "Thanks for upgrading to RelvStudio+. Your plan is activating now and may take a few seconds to show.";
+    b.style.display = "block";
+    history.replaceState(null, "", location.pathname);
+  }
 
   try { await supabaseClient.rpc("register_page_visit", { target_page_key: "studios", target_label: "Relvia Studios (Home)" }); } catch (e){}
 
