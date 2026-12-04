@@ -13,10 +13,10 @@
 
 <style>
 :root{
-  --bg:#050403; --card:#120e09; --surface-light:#1c150d; --border:#2a2018; --border-soft:#1c1610;
+  --bg:#050403; --card:#120e09; --border:#2a2018; --border-soft:#1c1610;
   --gold-start:#f2c766; --gold-end:#b9832f; --gold:#e0b158;
   --text:#f5f1ea; --soft:#d8d0c0; --muted:#a89e8f; --muted-soft:#6b6255;
-  --busy:#ff8a8f; --rec:#e0574f;
+  --busy:#ff8a8f; --rec:#e0574f; --ok:#6fd08c;
   --font-display:"Playfair Display",serif; --font-body:"Inter",sans-serif; --font-mono:"JetBrains Mono",monospace;
 }
 *{ margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
@@ -24,156 +24,168 @@ body{
   background:radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.12), transparent 60%), var(--bg);
   color:var(--text); min-height:100vh; display:flex; flex-direction:column;
 }
-button{ cursor:pointer; border:none; font:inherit; }
+button{ cursor:pointer; border:none; font:inherit; color:inherit; background:none; }
 a{ text-decoration:none; color:inherit; }
+button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
 
 header{
   display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
   padding:14px 24px; border-bottom:1px solid var(--border-soft); background:rgba(5,5,5,.85);
+  position:sticky; top:0; z-index:10;
 }
-.brand{ display:flex; align-items:center; gap:12px; }
-.set-title{ font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--gold); }
+.head-left{ display:flex; align-items:center; gap:14px; min-width:0; }
+.set-title{ font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--gold); line-height:1.1; }
 .set-kind{ font-size:13px; color:var(--muted); }
-.header-right{ display:flex; align-items:center; gap:18px; }
-.rec-status{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
-.rec-status .dot{ width:9px; height:9px; border-radius:50%; background:var(--gold); }
-.rec-status.live .dot{ background:var(--rec); animation:blink 1.4s infinite; }
-@keyframes blink{ 0%,100%{opacity:1} 50%{opacity:.25} }
-.time-left{ font-family:var(--font-mono); font-size:15px; color:var(--text); }
-.time-left span{ color:var(--muted); font-size:12px; margin-right:6px; font-family:var(--font-body); font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
-.leave{
-  height:42px; padding:0 18px; border-radius:10px; border:1px solid #3a3424; background:transparent; color:var(--text);
-  font-size:14px; font-weight:700;
-}
-.leave:hover{ border-color:var(--gold); color:var(--gold); }
+.head-right{ display:flex; align-items:center; gap:18px; }
+.rec-state{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); }
+.rec-state .dot{ width:8px; height:8px; border-radius:50%; background:var(--muted-soft); }
+.rec-state.live{ color:var(--rec); }
+.rec-state.live .dot{ background:var(--rec); animation:blink 1.2s infinite; }
+@keyframes blink{ 0%,100%{opacity:1} 50%{opacity:.2} }
+.time{ display:flex; flex-direction:column; align-items:flex-end; }
+.time-label{ font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+.time-value{ font-family:var(--font-mono); font-size:16px; font-variant-numeric:tabular-nums; }
+.leave{ height:40px; padding:0 18px; border-radius:10px; border:1px solid #3a3424; font-size:14px; font-weight:700; }
+.leave:hover:not(:disabled){ border-color:var(--gold); color:var(--gold); }
 .leave:disabled{ opacity:.5; cursor:wait; }
 
-main{
-  flex:1; display:grid; grid-template-columns:280px 1fr 280px; min-height:0;
-}
-@media(max-width:900px){ main{ grid-template-columns:1fr; } }
-
-.panel{ padding:20px; display:flex; flex-direction:column; gap:12px; min-height:0; }
-.panel.left{ border-right:1px solid var(--border-soft); }
-.panel.right{ border-left:1px solid var(--border-soft); }
+.layout{ flex:1; display:grid; grid-template-columns:260px minmax(0,1fr) 300px; min-height:0; }
+@media(max-width:1000px){ .layout{ grid-template-columns:1fr; } .side{ border:none !important; } }
+.side{ padding:20px; display:flex; flex-direction:column; gap:12px; min-height:0; }
+.side.left{ border-right:1px solid var(--border-soft); }
+.side.right{ border-left:1px solid var(--border-soft); }
 .label{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:800; }
-.card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; font-size:14px; }
-
-.script{
-  flex:1; min-height:260px; width:100%; resize:none; background:var(--card); border:1px solid var(--border);
-  border-radius:12px; padding:14px; color:var(--soft); font-size:14px; line-height:1.7;
-}
-.script:focus{ outline:none; border-color:var(--gold); }
+.card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:14px; color:var(--soft); }
 .hint{ font-size:12px; color:var(--muted-soft); line-height:1.5; }
+.script{ flex:1; min-height:300px; width:100%; resize:vertical; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; color:var(--soft); font-size:14px; line-height:1.7; }
+.script:focus{ outline:none; border-color:var(--gold); }
 
-.stage{ padding:20px; display:flex; flex-direction:column; gap:16px; min-height:0; }
+.stage{ padding:24px; display:flex; flex-direction:column; gap:16px; min-width:0; }
 .screen{
-  flex:1; min-height:320px; position:relative; border-radius:16px; overflow:hidden;
-  background:linear-gradient(135deg,#1a140c,#070504 70%); border:1px solid var(--border);
-  display:flex; align-items:center; justify-content:center;
+  flex:1; min-height:380px; position:relative; border-radius:16px; overflow:hidden; background:#000;
+  border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
 }
-.screen .slate{ position:absolute; top:14px; left:16px; font-family:var(--font-mono); font-size:11px; color:var(--gold); letter-spacing:1px; }
-.screen .empty-msg{ color:var(--muted); font-size:15px; text-align:center; padding:24px; line-height:1.6; }
-
-.tiles{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:14px; min-height:320px; }
-.tile{
-  position:relative; border-radius:14px; border:1px solid var(--border); background:#0d0a07;
-  display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; min-height:200px;
-}
-.tile .name{ position:absolute; left:14px; bottom:12px; color:var(--text); font-size:14px; font-weight:600; }
-.tile .role{ position:absolute; right:12px; top:12px; font-size:12px; padding:4px 10px; border-radius:8px; background:#2a2314; color:var(--gold); }
-
+.screen video{ width:100%; height:100%; object-fit:contain; background:#000; }
+.screen video[hidden]{ display:none; }
+.placeholder{ text-align:center; color:var(--muted); font-size:15px; line-height:1.6; padding:24px; }
+.placeholder h2{ font-family:var(--font-display); font-size:30px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.slate{ position:absolute; top:14px; left:16px; font-family:var(--font-mono); font-size:11px; color:var(--gold); letter-spacing:1px; z-index:2; }
+.rec-tag{ position:absolute; top:14px; right:16px; font-family:var(--font-mono); font-size:12px; color:var(--rec); z-index:2; background:rgba(0,0,0,.55); padding:4px 10px; border-radius:6px; }
+.rec-tag[hidden]{ display:none; }
 .controls{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
-.ctrl{
-  height:46px; padding:0 20px; border-radius:10px; border:1px solid #3a3424; background:var(--card);
-  color:var(--text); font-size:14px; font-weight:600;
-}
-.ctrl:disabled{ opacity:.45; cursor:not-allowed; }
-.ctrl.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; border:none; font-weight:800; }
+.ctrl{ height:46px; padding:0 22px; border-radius:10px; border:1px solid #3a3424; background:var(--card); font-size:14px; font-weight:700; }
+.ctrl:hover:not(:disabled){ border-color:var(--gold); color:var(--gold); }
+.ctrl:disabled{ opacity:.4; cursor:not-allowed; }
+.ctrl.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; border:none; }
+.ctrl.stop{ border-color:var(--rec); color:#f2a8a3; }
 
-.take{ display:flex; justify-content:space-between; font-size:14px; }
-.take span:last-child{ color:var(--muted); font-family:var(--font-mono); font-size:12px; }
+.take{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+.take.active{ border-color:var(--gold-end); }
+.take-head{ display:flex; justify-content:space-between; gap:10px; font-size:14px; color:var(--text); }
+.take-meta{ font-family:var(--font-mono); font-size:11px; color:var(--muted); }
+.take-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+.small{ height:30px; padding:0 12px; border-radius:8px; border:1px solid #3a3424; font-size:12px; font-weight:700; color:var(--soft); }
+.small:hover{ border-color:var(--gold); color:var(--gold); }
+.small.danger:hover{ border-color:var(--busy); color:var(--busy); }
+.takes-list{ display:flex; flex-direction:column; gap:10px; overflow-y:auto; }
 
 .upsell{ border-color:var(--gold-end); }
-.upsell p{ font-size:13px; color:var(--soft); line-height:1.6; margin:6px 0 12px; }
-.upsell a{
-  display:inline-block; font-size:13px; font-weight:800; padding:9px 16px; border-radius:10px;
-  background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000;
-}
+.upsell p{ font-size:13px; line-height:1.6; margin:6px 0 12px; }
+.upsell a{ display:inline-block; font-size:13px; font-weight:800; padding:9px 16px; border-radius:10px; background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; }
 
-#notice{
-  position:fixed; inset:0; background:rgba(5,4,3,.92); display:none; align-items:center; justify-content:center;
-  flex-direction:column; gap:12px; text-align:center; padding:24px; z-index:100;
-}
+#notice{ position:fixed; inset:0; background:rgba(5,4,3,.94); display:none; align-items:center; justify-content:center; flex-direction:column; gap:12px; text-align:center; padding:24px; z-index:100; }
 #notice.show{ display:flex; }
 #notice h2{ font-family:var(--font-display); font-size:30px; font-weight:600; }
 #notice p{ color:var(--muted); font-size:15px; }
-
-#status{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--muted); background:var(--card); padding:8px 14px; border-radius:10px; display:none; }
-#status.show{ display:block; }
-#status.error{ color:var(--busy); }
+#toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:10px; display:none; z-index:50; }
+#toast.show{ display:block; }
+#toast.error{ color:var(--busy); }
 </style>
 </head>
 <body>
 
 <header>
-  <div style="display:flex;align-items:center;gap:18px;">
-    <a class="brand" href="lobby.html" aria-label="Back to sets">
-      <svg width="30" height="30" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0b0b0b"/><g fill="none" stroke="#c9a24b" stroke-width="84"><path d="M300 780V250H540A140 140 0 0 1 540 530H300"/><path d="M500 530L680 780"/></g><g stroke="#c9a24b" stroke-width="40"><path d="M770 230V350"/><path d="M710 290H830"/></g></svg>
+  <div class="head-left">
+    <a href="lobby.html" aria-label="Back to sets">
+      <svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0b0b0b"/><g fill="none" stroke="#c9a24b" stroke-width="84"><path d="M300 780V250H540A140 140 0 0 1 540 530H300"/><path d="M500 530L680 780"/></g><g stroke="#c9a24b" stroke-width="40"><path d="M770 230V350"/><path d="M710 290H830"/></g></svg>
     </a>
     <div>
       <div class="set-title" id="setName">Loading…</div>
       <div class="set-kind" id="setKind"></div>
     </div>
   </div>
-  <div class="header-right">
-    <div class="rec-status" id="recStatus"><span class="dot"></span><span id="recText">Ready</span></div>
-    <div class="time-left"><span>Time left</span><b id="timeLeft">--:--</b></div>
+  <div class="head-right">
+    <div class="rec-state" id="recState"><span class="dot"></span><span id="recText">Standby</span></div>
+    <div class="time">
+      <span class="time-label">Time left</span>
+      <span class="time-value" id="timeLeft">--:--</span>
+    </div>
     <button class="leave" id="leaveBtn" type="button">Leave set</button>
   </div>
 </header>
 
-<main>
-  <aside class="panel left">
+<main class="layout">
+  <aside class="side left">
     <div class="label">Script</div>
-    <textarea class="script" id="script" placeholder="Write your scene notes here. These are not saved yet."></textarea>
-    <div class="hint">Scratch notes for this session. Saving projects comes later.</div>
+    <textarea class="script" id="script" placeholder="Write your scene notes here. These stay on this page for now."></textarea>
+    <div class="hint">Scratch notes for this session. Saving scripts to projects comes later.</div>
   </aside>
 
-  <section class="stage" id="stage"></section>
+  <section class="stage">
+    <div class="screen">
+      <span class="slate" id="slate">SET</span>
+      <span class="rec-tag" id="recTag" hidden>REC 00:00</span>
+      <div class="placeholder" id="placeholder">
+        <h2>Your set is ready</h2>
+        <p>Start your camera, then record a take. Takes save to this set and show on the right.</p>
+      </div>
+      <video id="live" autoplay muted playsinline hidden></video>
+      <video id="playback" controls playsinline hidden></video>
+    </div>
+    <div class="controls">
+      <button class="ctrl" id="camBtn" type="button">Start camera</button>
+      <button class="ctrl gold" id="recBtn" type="button" disabled>Record take</button>
+      <button class="ctrl stop" id="stopBtn" type="button" disabled>Stop and save</button>
+      <button class="ctrl" id="camOffBtn" type="button" disabled>Stop camera</button>
+    </div>
+    <div class="hint" style="text-align:center;">Takes are up to 5 minutes. Your takes count toward a 500 MB limit.</div>
+  </section>
 
-  <aside class="panel right" id="sidePanel"></aside>
+  <aside class="side right">
+    <div class="label">Takes</div>
+    <div class="takes-list" id="takesList"><div class="card hint">No takes yet.</div></div>
+    <div id="sideExtra"></div>
+  </aside>
 </main>
 
-<div id="notice">
-  <h2 id="noticeTitle"></h2>
-  <p id="noticeText"></p>
-</div>
-<div id="status" role="status"></div>
+<div id="notice"><h2 id="noticeTitle"></h2><p id="noticeText"></p></div>
+<div id="toast" role="status"></div>
 
 <script>
 const SUPABASE_URL = "https://nqcbhpqzzwjgkusfbexo.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xY2JocHF6endqZ2t1c2ZiZXhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNjY1NjEsImV4cCI6MjA5ODk0MjU2MX0.BphyIGT-X9ctYVvfYXw_ldo5XGguNv5j-zDiGBPrCVU";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const sessionId = params.get("session");
 const studioId = params.get("studio");
+const MAX_TAKE_MS = 5 * 60 * 1000;
 
 let plan = "free";
-let secondsLeft = null;     // seconds left as of the last heartbeat
-let syncedAt = 0;           // Date.now() when that value was received
-let leaving = false;
-let heartbeatTimer = null;
+let userId = null;
+let secondsLeft = null, syncedAt = 0;
+let leaving = false, heartbeatTimer = null;
+let stream = null, recorder = null, chunks = [], recStart = 0, recTimer = null;
+let takes = [], playingId = null;
 
-const $ = id => document.getElementById(id);
-
-function setStatus(text, isError = false){
-  const el = $("status");
+function toast(text, isError = false){
+  const el = $("toast");
   el.textContent = text;
   el.classList.toggle("error", isError);
-  el.classList.toggle("show", !!text);
-  if (text && !isError) setTimeout(() => el.classList.remove("show"), 3000);
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 3500);
 }
 
 function formatTime(s){
@@ -183,14 +195,13 @@ function formatTime(s){
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-function currentSecondsLeft(){
-  if (secondsLeft === null) return null;
-  return secondsLeft - (Date.now() - syncedAt) / 1000;
+function escapeHtml(str){
+  return String(str ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 }
 
-function tick(){
-  const left = currentSecondsLeft();
-  $("timeLeft").textContent = left === null ? "--:--" : formatTime(left);
+function setRecState(live, text){
+  $("recState").classList.toggle("live", live);
+  $("recText").textContent = text;
 }
 
 function showNotice(title, text){
@@ -199,35 +210,28 @@ function showNotice(title, text){
   $("notice").classList.add("show");
 }
 
-// Ends this session and returns to the lobby.
-async function leave(reason){
-  if (leaving) return;
-  leaving = true;
-  clearInterval(heartbeatTimer);
-  $("leaveBtn").disabled = true;
-  try { await sb.rpc("end_session", { p_session_id: sessionId }); } catch (e) {}
-  location.href = reason ? `lobby.html?notice=${encodeURIComponent(reason)}` : "lobby.html";
+/* ---------- session timer and heartbeat ---------- */
+
+function tick(){
+  if (secondsLeft === null) return;
+  const left = secondsLeft - (Date.now() - syncedAt) / 1000;
+  $("timeLeft").textContent = formatTime(left);
 }
 
-// Called every 30 seconds. The server decides whether the session is still valid.
 async function heartbeat(){
   if (leaving) return;
   const { data, error } = await sb.rpc("studio_heartbeat", { p_session_id: sessionId });
-
-  if (error){
-    setStatus("Connection lost. Retrying…", true);
-    return;
-  }
+  if (error){ toast("Connection lost. Retrying…", true); return; }
 
   if (!data || !data.ok){
-    const reason = data?.reason || "ended";
-    if (reason === "time_up"){
-      showNotice("Your time is up for this session", "Head back to the sets. Your work stays in your project.");
-    } else {
-      showNotice("This session has ended", "Your place in the set was released.");
-    }
     leaving = true;
     clearInterval(heartbeatTimer);
+    stopCamera();
+    if (data?.reason === "time_up"){
+      showNotice("Your time is up for this session", "Head back to the sets. Your takes are saved.");
+    } else {
+      showNotice("This session has ended", "Your place in the set was released. Your takes are saved.");
+    }
     setTimeout(() => location.href = "lobby.html", 2500);
     return;
   }
@@ -237,87 +241,260 @@ async function heartbeat(){
   tick();
 }
 
-function renderFree(){
-  $("stage").innerHTML = `
-    <div class="screen">
-      <span class="slate">SOLO · ${$("setKind").textContent.toUpperCase() || "SET"}</span>
-      <div class="empty-msg">Your set is ready.<br>Recording comes next.</div>
-    </div>
-    <div class="controls">
-      <button class="ctrl gold" type="button" disabled>Record take</button>
-      <button class="ctrl" type="button" disabled>Mic</button>
-      <button class="ctrl" type="button" disabled>Camera</button>
-    </div>`;
-
-  $("sidePanel").innerHTML = `
-    <div class="label">Takes</div>
-    <div class="card hint">Your takes will show up here after you record one.</div>
-    <div class="card upsell">
-      <div class="label">Crew calls</div>
-      <p>Live voice and video with your crew is part of RelvStudio+.</p>
-      <a href="upgrade.html">See RelvStudio+</a>
-    </div>`;
+async function leave(){
+  if (leaving) return;
+  if (recorder && recorder.state !== "inactive"){
+    toast("Stop your take first, then leave.", true);
+    return;
+  }
+  leaving = true;
+  clearInterval(heartbeatTimer);
+  $("leaveBtn").disabled = true;
+  stopCamera();
+  try { await sb.rpc("end_session", { p_session_id: sessionId }); } catch (e) {}
+  location.href = "lobby.html";
 }
 
-function renderPlus(){
-  $("recStatus").classList.remove("live");
-  $("stage").innerHTML = `
-    <div class="tiles">
-      <div class="tile"><span class="role">You</span><span class="name">You</span>Camera off</div>
-      <div class="tile"><span class="name">Waiting for crew</span></div>
-    </div>
-    <div class="controls">
-      <button class="ctrl gold" type="button" disabled>Record take</button>
-      <button class="ctrl" type="button" disabled>Mute mic</button>
-      <button class="ctrl" type="button" disabled>Camera off</button>
-      <button class="ctrl" type="button" disabled>Share screen</button>
-    </div>
-    <div class="hint" style="text-align:center;">Live calls are still being connected.</div>`;
+/* ---------- camera and recording ---------- */
 
-  $("sidePanel").innerHTML = `
-    <div class="label">Crew</div>
-    <div class="card">You</div>
-    <div class="label" style="margin-top:8px;">Takes</div>
-    <div class="card hint">Your takes will show up here after you record one.</div>`;
+async function startCamera(){
+  if (stream) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  } catch (e){
+    toast("Allow camera and mic in your browser to record.", true);
+    return;
+  }
+  playbackOff();
+  $("live").srcObject = stream;
+  $("live").hidden = false;
+  $("placeholder").hidden = true;
+  $("camBtn").disabled = true;
+  $("recBtn").disabled = false;
+  $("camOffBtn").disabled = false;
 }
+
+function stopCamera(){
+  if (recorder && recorder.state !== "inactive") return;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $("live").srcObject = null;
+  $("live").hidden = true;
+  $("placeholder").hidden = false;
+  $("camBtn").disabled = false;
+  $("recBtn").disabled = true;
+  $("camOffBtn").disabled = true;
+}
+
+function startRecording(){
+  if (!stream || recorder) return;
+  const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
+  chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: mime });
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = saveTake;
+  recorder.start(1000);
+
+  recStart = Date.now();
+  $("recTag").hidden = false;
+  recTimer = setInterval(() => {
+    const elapsed = Date.now() - recStart;
+    $("recTag").textContent = `REC ${formatTime(elapsed / 1000)}`;
+    if (elapsed >= MAX_TAKE_MS) stopRecording();
+  }, 500);
+
+  setRecState(true, "Recording");
+  $("recBtn").disabled = true;
+  $("stopBtn").disabled = false;
+  $("camOffBtn").disabled = true;
+}
+
+function stopRecording(){
+  if (!recorder || recorder.state === "inactive") return;
+  clearInterval(recTimer);
+  $("recTag").hidden = true;
+  $("stopBtn").disabled = true;
+  setRecState(false, "Saving");
+  recorder.stop();
+}
+
+async function saveTake(){
+  const duration = Math.round((Date.now() - recStart) / 1000);
+  const blob = new Blob(chunks, { type: "video/webm" });
+  recorder = null;
+  chunks = [];
+
+  setRecState(false, "Standby");
+  $("camOffBtn").disabled = false;
+  $("recBtn").disabled = false;
+
+  if (blob.size === 0){ toast("Nothing was recorded. Try again.", true); return; }
+
+  toast("Saving take…");
+  const path = `${userId}/${sessionId}/${Date.now()}.webm`;
+
+  const { error: upErr } = await sb.storage.from("takes").upload(path, blob, { contentType: "video/webm" });
+  if (upErr){ toast("Couldn't upload the take. " + upErr.message, true); return; }
+
+  const { error: dbErr } = await sb.from("studio_takes").insert({
+    user_id: userId,
+    studio_id: studioId,
+    session_id: sessionId,
+    title: `Take ${takes.length + 1}`,
+    storage_path: path,
+    size_bytes: blob.size,
+    duration_seconds: duration,
+  });
+
+  if (dbErr){
+    await sb.storage.from("takes").remove([path]);
+    const full = (dbErr.message || "").includes("storage_full");
+    toast(full ? "You're out of take storage. Delete some takes to record more." : "Couldn't save the take.", true);
+    return;
+  }
+
+  toast("Take saved");
+  await loadTakes();
+}
+
+/* ---------- takes list ---------- */
+
+async function loadTakes(){
+  const { data, error } = await sb.from("studio_takes")
+    .select("*").eq("user_id", userId).eq("studio_id", studioId)
+    .order("created_at", { ascending: false });
+
+  if (error){ $("takesList").innerHTML = `<div class="card hint">Couldn't load takes.</div>`; return; }
+  takes = data || [];
+  renderTakes();
+}
+
+function renderTakes(){
+  const list = $("takesList");
+  if (takes.length === 0){
+    list.innerHTML = `<div class="card hint">No takes yet. Record one and it shows up here.</div>`;
+    return;
+  }
+  list.innerHTML = takes.map(t => `
+    <div class="take ${t.id === playingId ? "active" : ""}" data-id="${t.id}">
+      <div class="take-head"><span>${escapeHtml(t.title)}</span><span class="take-meta">${formatTime(t.duration_seconds)}</span></div>
+      <div class="take-meta">${new Date(t.created_at).toLocaleString()}</div>
+      <div class="take-actions">
+        <button class="small" data-act="play" type="button">Play</button>
+        <button class="small" data-act="rename" type="button">Rename</button>
+        <button class="small danger" data-act="delete" type="button">Delete</button>
+      </div>
+    </div>`).join("");
+}
+
+$("takesList").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const id = btn.closest(".take").dataset.id;
+  const take = takes.find(t => t.id === id);
+  if (!take) return;
+
+  if (btn.dataset.act === "play") return playTake(take);
+  if (btn.dataset.act === "rename") return renameTake(take);
+  if (btn.dataset.act === "delete") return deleteTake(take);
+});
+
+async function playTake(take){
+  if (stream) stopCamera();
+  const { data, error } = await sb.storage.from("takes").createSignedUrl(take.storage_path, 3600);
+  if (error || !data){ toast("Couldn't open that take.", true); return; }
+  const pb = $("playback");
+  pb.src = data.signedUrl;
+  pb.hidden = false;
+  $("placeholder").hidden = true;
+  playingId = take.id;
+  renderTakes();
+  pb.play().catch(() => {});
+}
+
+function playbackOff(){
+  const pb = $("playback");
+  pb.pause();
+  pb.removeAttribute("src");
+  pb.load();
+  pb.hidden = true;
+  playingId = null;
+  renderTakes();
+}
+
+async function renameTake(take){
+  const name = prompt("Take name", take.title);
+  if (!name || !name.trim() || name.trim() === take.title) return;
+  const { error } = await sb.from("studio_takes").update({ title: name.trim().slice(0, 80) }).eq("id", take.id);
+  if (error){ toast("Couldn't rename that take.", true); return; }
+  await loadTakes();
+}
+
+async function deleteTake(take){
+  if (!confirm(`Delete "${take.title}"? This can't be undone.`)) return;
+  await sb.storage.from("takes").remove([take.storage_path]);
+  const { error } = await sb.from("studio_takes").delete().eq("id", take.id);
+  if (error){ toast("Couldn't delete that take.", true); return; }
+  if (playingId === take.id) playbackOff();
+  toast("Take deleted");
+  await loadTakes();
+}
+
+/* ---------- plan side panel ---------- */
+
+function renderPlanPanel(){
+  if (plan === "plus"){
+    $("sideExtra").innerHTML = `
+      <div class="label" style="margin-top:8px;">Crew</div>
+      <div class="card">You</div>
+      <div class="card hint">Live calls with your crew are coming soon.</div>`;
+  } else {
+    $("sideExtra").innerHTML = `
+      <div class="card upsell" style="margin-top:8px;">
+        <div class="label">Crew calls</div>
+        <p>Live voice and video with your crew is part of RelvStudio+.</p>
+        <a href="upgrade.html">See RelvStudio+</a>
+      </div>`;
+  }
+}
+
+/* ---------- start ---------- */
 
 async function init(){
-  if (!sessionId){
-    location.href = "lobby.html";
-    return;
-  }
+  if (!sessionId){ location.href = "lobby.html"; return; }
 
   const { data: { session } } = await sb.auth.getSession();
-  if (!session){
-    location.href = "/login.html";
-    return;
-  }
+  if (!session){ location.href = "/login.html"; return; }
+  userId = session.user.id;
 
-  // Set name and kind from the studios table.
+  $("leaveBtn").addEventListener("click", leave);
+  $("camBtn").addEventListener("click", startCamera);
+  $("recBtn").addEventListener("click", startRecording);
+  $("stopBtn").addEventListener("click", stopRecording);
+  $("camOffBtn").addEventListener("click", stopCamera);
+  window.addEventListener("beforeunload", e => {
+    if (recorder && recorder.state !== "inactive"){ e.preventDefault(); e.returnValue = ""; }
+  });
+
   if (studioId){
     const { data: studio } = await sb.from("studios").select("name, kind").eq("id", studioId).maybeSingle();
     if (studio){
       $("setName").textContent = studio.name;
       $("setKind").textContent = `${studio.kind.charAt(0).toUpperCase()}${studio.kind.slice(1)} set`;
+      $("slate").textContent = `${studio.name.toUpperCase()} · ${studio.kind.toUpperCase()}`;
     }
   }
 
-  // Plan decides which view to show.
   const { data: usage } = await sb.rpc("my_usage_today");
   plan = usage?.[0]?.plan || "free";
-  plan === "plus" ? renderPlus() : renderFree();
+  renderPlanPanel();
 
-  $("leaveBtn").addEventListener("click", () => leave());
-  $("notice").addEventListener("click", () => {});
-
-  // First heartbeat right away, then every 30 seconds.
+  await loadTakes();
   await heartbeat();
   if (!leaving){
     heartbeatTimer = setInterval(heartbeat, 30000);
     setInterval(tick, 1000);
   }
-
-  // Closing the tab stops heartbeats, and the server ends the session after 90 seconds.
 }
 
 init();
