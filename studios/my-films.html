@@ -13,40 +13,41 @@
 
 <style>
 :root{
-  --bg:#050403; --card:#120e09; --card-2:#17110b; --border:#2a2018; --border-soft:#1c1610;
+  --bg:#050403; --card:#120e09; --border:#2a2018; --border-soft:#1c1610;
   --gold-start:#f2c766; --gold-end:#b9832f; --gold:#e0b158;
   --text:#f5f1ea; --soft:#d8d0c0; --muted:#a89e8f; --muted-soft:#6b6255;
-  --ok:#6fd08c; --busy:#ff8a8f; --info:#8fbde0; --rec:#e0574f;
+  --ok:#6fd08c; --busy:#ff8a8f; --info:#8fbde0;
   --font-display:"Playfair Display",serif; --font-body:"Inter",sans-serif; --font-mono:"JetBrains Mono",monospace;
 }
 *{ margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
 body{ background:radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.12), transparent 60%), var(--bg); color:var(--text); min-height:100vh; }
 a{ text-decoration:none; color:inherit; }
-button, input, select{ font:inherit; color:inherit; }
+button, input, select, textarea{ font:inherit; color:inherit; }
 button{ cursor:pointer; border:none; background:none; }
-button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
 
-header{ position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--border-soft); background:rgba(5,5,5,.85); backdrop-filter:blur(20px); }
+header{ position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--border-soft); background:rgba(5,5,5,.88); }
 .head-left{ display:flex; align-items:center; gap:14px; }
 .title{ font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--gold); }
 .sub{ font-size:13px; color:var(--muted); }
-.btn{ height:40px; padding:0 18px; border-radius:10px; border:1px solid #3a3424; background:var(--card); font-size:14px; font-weight:700; display:inline-flex; align-items:center; }
-.btn:hover{ border-color:var(--gold); color:var(--gold); }
+.head-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.btn{ height:40px; padding:0 18px; border-radius:10px; border:1px solid #3a3424; background:var(--card); font-size:14px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+.btn:hover:not(:disabled){ border-color:var(--gold); color:var(--gold); }
+.btn:disabled{ opacity:.5; cursor:not-allowed; }
 .btn.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; border:none; }
 .btn.small{ height:32px; padding:0 12px; font-size:12px; border-radius:8px; }
 
-main{ max-width:1200px; margin:0 auto; padding:28px 24px 72px; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; }
-@media(max-width:960px){ main{ grid-template-columns:1fr; } }
-
+main{ max-width:1240px; margin:0 auto; padding:28px 24px 72px; display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; }
+@media(max-width:980px){ main{ grid-template-columns:1fr; } }
 .label{ font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--gold); font-weight:800; margin-bottom:12px; }
 
-.stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:24px; }
+.stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:22px; }
 .stat{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
-.stat-label{ font-size:12px; color:var(--muted); letter-spacing:.4px; }
+.stat-label{ font-size:12px; color:var(--muted); }
 .stat-num{ font-family:var(--font-mono); font-size:24px; color:var(--gold); margin-top:6px; font-variant-numeric:tabular-nums; }
 .stat-sub{ font-size:12px; color:var(--muted-soft); margin-top:4px; }
-.bar{ height:6px; background:#1c1610; border-radius:3px; margin-top:10px; overflow:hidden; }
-.bar > span{ display:block; height:100%; background:linear-gradient(90deg,var(--gold-start),var(--gold-end)); border-radius:3px; }
+.bar{ height:6px; background:var(--border-soft); border-radius:3px; margin-top:10px; overflow:hidden; }
+.bar > span{ display:block; height:100%; background:linear-gradient(90deg,var(--gold-start),var(--gold-end)); }
 .bar > span.full{ background:var(--busy); }
 
 .toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
@@ -55,35 +56,59 @@ main{ max-width:1200px; margin:0 auto; padding:28px 24px 72px; display:grid; gri
 .tab:hover{ color:var(--text); }
 .tab.active{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; }
 .search{ flex:1; min-width:180px; height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); font-size:14px; }
-.search:focus{ outline:none; border-color:var(--gold); }
+.search:focus, .sort:focus{ outline:none; border-color:var(--gold); }
 .sort{ height:40px; padding:0 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); font-size:13px; }
 
-.films{ display:flex; flex-direction:column; gap:10px; }
-.film{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 16px; align-items:center; transition:border-color .2s; }
+.films{ display:flex; flex-direction:column; gap:12px; }
+.film{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:18px; transition:border-color .2s; }
 .film:hover{ border-color:var(--gold-end); }
-.film-title{ font-family:var(--font-display); font-size:19px; font-weight:600; }
-.film-meta{ font-size:13px; color:var(--muted); margin-top:4px; line-height:1.5; }
-.film-actions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
-.pill{ display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; padding:4px 10px; border-radius:999px; margin-right:6px; }
-.pill.development{ background:rgba(217,169,75,.15); color:var(--gold); }
-.pill.production{ background:rgba(224,87,79,.15); color:#f2a8a3; }
-.pill.post{ background:rgba(110,168,216,.15); color:var(--info); }
-.pill.released{ background:rgba(95,174,122,.15); color:#8fd1a8; }
-.pill.type{ background:#1c1c1c; color:var(--muted); }
-.empty{ text-align:center; color:var(--muted); padding:48px 20px; background:var(--card); border:1px dashed var(--border); border-radius:16px; }
-.empty h4{ font-family:var(--font-display); font-size:20px; color:var(--soft); margin-bottom:6px; font-weight:600; }
+@media(max-width:700px){ .film{ grid-template-columns:1fr; } }
+.film-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.film-title{ font-family:var(--font-display); font-size:20px; font-weight:600; }
+.film-meta{ font-size:13px; color:var(--muted); margin-top:4px; }
+.stage-sel{ height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); font-size:12px; font-weight:700; }
+.stage-sel:focus{ outline:none; border-color:var(--gold); }
+.stages{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:14px 0; }
+.seg{ height:5px; border-radius:3px; background:var(--border-soft); }
+.seg.on{ background:linear-gradient(90deg,var(--gold-start),var(--gold-end)); }
+.film-stats{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+@media(max-width:700px){ .film-stats{ grid-template-columns:repeat(2,1fr); } }
+.film-stats div{ background:var(--bg); border-radius:10px; padding:8px 10px; }
+.film-stats b{ display:block; font-family:var(--font-mono); font-size:15px; font-weight:500; color:var(--text); }
+.film-stats span{ font-size:11px; color:var(--muted); }
+.film-side{ display:flex; flex-direction:column; justify-content:space-between; gap:12px; border-left:1px solid var(--border-soft); padding-left:18px; }
+@media(max-width:700px){ .film-side{ border-left:none; padding-left:0; } }
+.activity{ font-size:12px; color:var(--muted-soft); }
+.actions{ display:flex; gap:8px; flex-wrap:wrap; }
 
-aside{ display:flex; flex-direction:column; gap:12px; }
+.pill{ display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; padding:3px 9px; border-radius:999px; margin-right:6px; }
+.pill.series{ background:#1c1c1c; color:var(--muted); }
+.pill.film{ background:#1c1c1c; color:var(--muted); }
+.empty{ text-align:center; color:var(--muted); padding:48px 20px; background:var(--card); border:1px dashed var(--border); border-radius:16px; }
+.empty h4{ font-family:var(--font-display); font-size:20px; color:var(--soft); font-weight:600; margin-bottom:6px; }
+
+aside{ display:flex; flex-direction:column; gap:14px; }
 .panel{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
 .panel h3{ font-size:14px; font-weight:700; margin-bottom:10px; }
-.row{ display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border-soft); }
+.row{ display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border-soft); }
 .row:last-child{ border-bottom:none; }
-.row small{ display:block; color:var(--muted); font-size:11px; font-family:var(--font-mono); margin-top:2px; }
-.row span:last-child{ color:var(--soft); text-align:right; }
-.locked{ font-size:13px; color:var(--muted); line-height:1.6; }
-.locked strong{ color:var(--soft); font-weight:700; display:block; margin-bottom:4px; }
+.row small{ display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+.row > span:last-child{ color:var(--soft); text-align:right; white-space:nowrap; }
+.note{ font-size:13px; color:var(--muted); line-height:1.6; }
+.note strong{ display:block; color:var(--soft); margin-bottom:4px; }
 
-#toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:10px; display:none; z-index:50; }
+.modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:100; padding:24px; }
+.modal-backdrop.open{ display:flex; }
+.modal{ background:#14100b; border:1px solid var(--border); border-radius:20px; width:480px; max-width:100%; padding:26px; }
+.modal h3{ font-family:var(--font-display); font-size:22px; font-weight:600; margin-bottom:16px; }
+.field{ margin-bottom:12px; }
+.field label{ display:block; font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px; }
+.field input, .field select, .field textarea{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); font-size:14px; }
+.field textarea{ resize:none; min-height:70px; }
+.field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--gold); }
+.modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+
+#toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:10px; display:none; z-index:200; }
 #toast.show{ display:block; }
 #toast.error{ color:var(--busy); }
 </style>
@@ -100,9 +125,9 @@ aside{ display:flex; flex-direction:column; gap:12px; }
       <div class="sub">Everything you've made in Relvia Studios</div>
     </div>
   </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+  <div class="head-actions">
     <a class="btn" href="editor.html">Open editor</a>
-    <a class="btn gold" href="index.html#projects">New film</a>
+    <button class="btn gold" id="newBtn" type="button">New film</button>
   </div>
 </header>
 
@@ -110,8 +135,8 @@ aside{ display:flex; flex-direction:column; gap:12px; }
   <section>
     <div class="stats">
       <div class="stat"><div class="stat-label">Films</div><div class="stat-num" id="sFilms">—</div><div class="stat-sub" id="sFilmsSub"></div></div>
-      <div class="stat"><div class="stat-label">Takes saved</div><div class="stat-num" id="sTakes">—</div><div class="stat-sub">Recorded in sets</div></div>
-      <div class="stat"><div class="stat-label">Cuts</div><div class="stat-num" id="sCuts">—</div><div class="stat-sub">Saved in the editor</div></div>
+      <div class="stat"><div class="stat-label">Takes</div><div class="stat-num" id="sTakes">—</div><div class="stat-sub" id="sTakesSub"></div></div>
+      <div class="stat"><div class="stat-label">Footage</div><div class="stat-num" id="sFootage">—</div><div class="stat-sub">Total length of your takes</div></div>
       <div class="stat"><div class="stat-label">Storage used</div><div class="stat-num" id="sStorage">—</div><div class="stat-sub" id="sStorageSub"></div><div class="bar"><span id="sBar" style="width:0%"></span></div></div>
     </div>
 
@@ -125,9 +150,10 @@ aside{ display:flex; flex-direction:column; gap:12px; }
       </div>
       <input class="search" id="search" type="search" placeholder="Search your films">
       <select class="sort" id="sort" aria-label="Sort films">
+        <option value="activity">Recent activity</option>
         <option value="newest">Newest</option>
-        <option value="oldest">Oldest</option>
         <option value="title">Title</option>
+        <option value="takes">Most takes</option>
       </select>
     </div>
 
@@ -137,23 +163,49 @@ aside{ display:flex; flex-direction:column; gap:12px; }
   <aside>
     <div class="panel">
       <h3>Earnings</h3>
-      <div class="locked">
-        <strong>Not available yet</strong>
-        Earnings start once a film is released to Watch and people start watching. This page will show them then.
-      </div>
+      <div class="note"><strong>Not available yet</strong>Earnings start when a film is released to Watch and people start watching.</div>
     </div>
 
     <div class="panel">
-      <h3>Recent takes</h3>
-      <div id="recentTakes"><div class="locked">Loading…</div></div>
+      <h3>Recent activity</h3>
+      <div id="activity"><div class="note">Loading…</div></div>
     </div>
 
-    <div class="panel">
-      <h3>Recent cuts</h3>
-      <div id="recentCuts"><div class="locked">Loading…</div></div>
+    <div class="panel" id="unlinkedPanel" hidden>
+      <h3>Not tagged to a film</h3>
+      <div class="note" id="unlinkedText"></div>
     </div>
   </aside>
 </main>
+
+<div class="modal-backdrop" id="newModal">
+  <div class="modal">
+    <h3>Start a new film</h3>
+    <div class="field">
+      <label for="nTitle">Title</label>
+      <input id="nTitle" maxlength="120">
+    </div>
+    <div class="field">
+      <label for="nType">Type</label>
+      <select id="nType">
+        <option value="movie">Movie</option>
+        <option value="series">Series</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="nGenre">Genre</label>
+      <input id="nGenre" placeholder="Drama, Comedy, Thriller...">
+    </div>
+    <div class="field">
+      <label for="nLogline">Logline</label>
+      <textarea id="nLogline" placeholder="One or two sentences about it"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="nCancel" type="button">Cancel</button>
+      <button class="btn gold" id="nCreate" type="button">Create film</button>
+    </div>
+  </div>
+</div>
 
 <div id="toast" role="status"></div>
 
@@ -163,15 +215,17 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
-const TAKE_LIMIT_BYTES = 524288000;   // matches the 500 MB cap in the database
+const STAGES = ["development", "production", "post", "released"];
+const STORAGE_LIMIT = 524288000;   // matches the 500 MB take cap in the database
 
 let user = null;
 let films = [];
 let takes = [];
 let cuts = [];
-let statusFilter = "all";
+let filter = "all";
 
 function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function label(s){ return ({development:"Development", production:"Production", post:"Post", released:"Released"})[s] || "Development"; }
 
 function toast(text, isError = false){
   const el = $("toast");
@@ -192,137 +246,217 @@ function fmtBytes(b){
 
 function fmtDur(s){
   s = Math.max(0, Math.floor(Number(s) || 0));
-  return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? `${h}h ${m}m` : `${m}:${String(sec).padStart(2, "0")}`;
 }
 
-function fmtDate(iso){
-  return new Date(iso).toLocaleDateString([], { month:"short", day:"numeric", year:"numeric" });
+function fmtDate(iso){ return new Date(iso).toLocaleDateString([], { month:"short", day:"numeric", year:"numeric" }); }
+
+function ago(iso){
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s/60)}m ago`;
+  if (s < 86400) return `${Math.floor(s/3600)}h ago`;
+  return fmtDate(iso);
 }
 
-function openRolesOf(p){
-  return (p.studios_roles || []).filter(r => !r.filled).length;
+const takesFor = id => takes.filter(t => t.project_id === id);
+const cutsFor = id => cuts.filter(c => c.project_id === id);
+const sumBytes = arr => arr.reduce((s, x) => s + (Number(x.size_bytes) || 0), 0);
+const sumSecs = arr => arr.reduce((s, x) => s + (Number(x.duration_seconds) || 0), 0);
+
+function lastActivity(f){
+  const stamps = [
+    f.created_at,
+    ...takesFor(f.id).map(t => t.created_at),
+    ...cutsFor(f.id).map(c => c.updated_at),
+  ];
+  return stamps.reduce((a, b) => (new Date(b) > new Date(a) ? b : a));
 }
 
 /* ---------- data ---------- */
 
 async function loadAll(){
-  const [projRes, takeRes, cutRes] = await Promise.all([
+  const [f, t, c] = await Promise.all([
     sb.from("studios_projects").select("*, studios_roles(id, filled)")
       .eq("creator_id", user.id).order("created_at", { ascending: false }),
-    sb.from("studio_takes").select("id, title, duration_seconds, size_bytes, created_at")
+    sb.from("studio_takes").select("id, title, duration_seconds, size_bytes, created_at, project_id")
       .eq("user_id", user.id).order("created_at", { ascending: false }),
-    sb.from("studio_cuts").select("id, title, clips, updated_at")
+    sb.from("studio_cuts").select("id, title, clips, updated_at, project_id")
       .eq("user_id", user.id).order("updated_at", { ascending: false }),
   ]);
-
-  if (projRes.error || takeRes.error || cutRes.error){
-    toast("Couldn't load everything. Refresh to try again.", true);
-  }
-  films = projRes.data || [];
-  takes = takeRes.data || [];
-  cuts = cutRes.data || [];
+  if (f.error || t.error || c.error) toast("Couldn't load everything. Refresh to try again.", true);
+  films = f.data || [];
+  takes = t.data || [];
+  cuts = c.data || [];
 }
 
 /* ---------- summary ---------- */
 
 function renderSummary(){
-  const counts = { development:0, production:0, post:0, released:0 };
-  films.forEach(f => { if (counts[f.status] !== undefined) counts[f.status]++; });
-  const inProgress = films.length - counts.released;
-
+  const released = films.filter(f => f.status === "released").length;
   $("sFilms").textContent = films.length;
-  $("sFilmsSub").textContent = films.length
-    ? `${inProgress} in progress · ${counts.released} released`
-    : "Start your first film";
+  $("sFilmsSub").textContent = films.length ? `${films.length - released} in progress · ${released} released` : "Start your first one";
 
+  const untagged = takes.filter(t => !t.project_id).length;
   $("sTakes").textContent = takes.length;
-  $("sCuts").textContent = cuts.length;
+  $("sTakesSub").textContent = `${cuts.length} cut${cuts.length === 1 ? "" : "s"} saved`;
 
-  const used = takes.reduce((sum, t) => sum + (Number(t.size_bytes) || 0), 0);
-  const pct = Math.min(100, (used / TAKE_LIMIT_BYTES) * 100);
+  $("sFootage").textContent = fmtDur(sumSecs(takes));
+
+  const used = sumBytes(takes);
+  const pct = Math.min(100, (used / STORAGE_LIMIT) * 100);
   $("sStorage").textContent = fmtBytes(used);
-  $("sStorageSub").textContent = `of ${fmtBytes(TAKE_LIMIT_BYTES)} for takes`;
+  $("sStorageSub").textContent = `of ${fmtBytes(STORAGE_LIMIT)}`;
   $("sBar").style.width = `${pct}%`;
   $("sBar").classList.toggle("full", pct >= 90);
+
+  $("unlinkedPanel").hidden = untagged === 0;
+  $("unlinkedText").textContent = `${untagged} take${untagged === 1 ? " isn't" : "s aren't"} tagged to a film yet, so ${untagged === 1 ? "it doesn't" : "they don't"} show on a film card.`;
 }
 
-/* ---------- films list ---------- */
+/* ---------- film cards ---------- */
 
 function visibleFilms(){
   const q = $("search").value.trim().toLowerCase();
-  const sort = $("sort").value;
-
   let list = films.filter(f => {
-    if (statusFilter !== "all" && f.status !== statusFilter) return false;
-    if (q){
-      const hay = `${f.title || ""} ${f.genre || ""} ${f.logline || ""}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (filter !== "all" && f.status !== filter) return false;
+    if (q && !`${f.title || ""} ${f.genre || ""} ${f.logline || ""}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
-  if (sort === "oldest") list = [...list].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const sort = $("sort").value;
+  if (sort === "newest") list = [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   if (sort === "title") list = [...list].sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+  if (sort === "takes") list = [...list].sort((a, b) => takesFor(b.id).length - takesFor(a.id).length);
+  if (sort === "activity") list = [...list].sort((a, b) => new Date(lastActivity(b)) - new Date(lastActivity(a)));
   return list;
+}
+
+function filmCard(f){
+  const t = takesFor(f.id), c = cutsFor(f.id);
+  const roles = (f.studios_roles || []).filter(r => !r.filled).length;
+  const idx = Math.max(0, STAGES.indexOf(f.status));
+  const type = f.content_type === "series" ? "Series" : "Film";
+
+  return `
+    <article class="film">
+      <div>
+        <div class="film-top">
+          <div>
+            <div class="film-title">${esc(f.title)}</div>
+            <div class="film-meta"><span class="pill ${type === "Series" ? "series" : "film"}">${type}</span>${esc(f.genre || "No genre")} · Started ${fmtDate(f.created_at)}</div>
+          </div>
+          <select class="stage-sel" data-id="${esc(f.id)}" aria-label="Stage for ${esc(f.title)}">
+            ${STAGES.map(s => `<option value="${s}" ${s === f.status ? "selected" : ""}>${label(s)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="stages" aria-hidden="true">${STAGES.map((s, i) => `<span class="seg ${i <= idx ? "on" : ""}"></span>`).join("")}</div>
+        <div class="film-stats">
+          <div><b>${t.length}</b><span>takes</span></div>
+          <div><b>${c.length}</b><span>cuts</span></div>
+          <div><b>${fmtDur(sumSecs(t))}</b><span>footage</span></div>
+          <div><b>${fmtBytes(sumBytes(t))}</b><span>storage</span></div>
+          <div><b>${roles}</b><span>open roles</span></div>
+        </div>
+      </div>
+      <div class="film-side">
+        <div class="activity">Last activity ${ago(lastActivity(f))}</div>
+        <div class="actions">
+          <a class="btn small" href="projects.html?id=${encodeURIComponent(f.id)}">Open</a>
+          <a class="btn small" href="editor.html">Edit cut</a>
+        </div>
+      </div>
+    </article>`;
 }
 
 function renderFilms(){
   const el = $("films");
-  const list = visibleFilms();
 
   if (films.length === 0){
     el.innerHTML = `
       <div class="empty">
         <h4>Start your first film</h4>
-        <p>Pick a title and a genre, then bring in your crew.</p>
-        <p style="margin-top:14px;"><a class="btn gold" href="index.html#projects">Create a film</a></p>
+        <p>Give it a title and a genre, then bring in your crew.</p>
+        <p style="margin-top:14px;"><button class="btn gold" id="emptyNew" type="button">New film</button></p>
       </div>`;
+    $("emptyNew").addEventListener("click", openModal);
     return;
   }
 
-  if (list.length === 0){
-    el.innerHTML = `<div class="empty"><h4>Nothing matches</h4><p>Try another status, or clear the search.</p></div>`;
-    return;
-  }
-
-  el.innerHTML = list.map(f => {
-    const roles = openRolesOf(f);
-    const type = f.content_type === "series" ? "Series" : "Film";
-    return `
-      <div class="film" data-id="${esc(f.id)}">
-        <div>
-          <div class="film-title">${esc(f.title)}</div>
-          <div class="film-meta">
-            <span class="pill ${esc(f.status)}">${esc(f.status || "development")}</span><span class="pill type">${type}</span>
-            ${esc(f.genre || "No genre")} · ${roles} open role${roles === 1 ? "" : "s"} · Started ${fmtDate(f.created_at)}
-          </div>
-        </div>
-        <div class="film-actions">
-          <a class="btn small" href="projects.html?id=${encodeURIComponent(f.id)}">Open</a>
-          <a class="btn small" href="editor.html">Edit cut</a>
-        </div>
-      </div>`;
-  }).join("");
+  const list = visibleFilms();
+  el.innerHTML = list.length
+    ? list.map(filmCard).join("")
+    : `<div class="empty"><h4>Nothing matches</h4><p>Try another stage, or clear the search.</p></div>`;
 }
 
-/* ---------- side panels ---------- */
+function renderActivity(){
+  const names = Object.fromEntries(films.map(f => [f.id, f.title]));
+  const items = [
+    ...takes.map(t => ({ at: t.created_at, text: `Recorded ${t.title}`, film: names[t.project_id] })),
+    ...cuts.map(c => ({ at: c.updated_at, text: `Saved ${c.title}`, film: names[c.project_id] })),
+  ].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 8);
 
-function renderSide(){
-  $("recentTakes").innerHTML = takes.length
-    ? takes.slice(0, 5).map(t => `
+  $("activity").innerHTML = items.length
+    ? items.map(i => `
         <div class="row">
-          <span>${esc(t.title)}<small>${fmtDate(t.created_at)}</small></span>
-          <span>${fmtDur(t.duration_seconds)}</span>
+          <span>${esc(i.text)}<small>${esc(i.film || "Not tagged to a film")}</small></span>
+          <span>${ago(i.at)}</span>
         </div>`).join("")
-    : `<div class="locked">No takes yet. Record one in a set.</div>`;
+    : `<div class="note">Nothing yet. Record a take or save a cut to see it here.</div>`;
+}
 
-  $("recentCuts").innerHTML = cuts.length
-    ? cuts.slice(0, 5).map(c => `
-        <div class="row">
-          <span>${esc(c.title)}<small>${(c.clips || []).length} clip${(c.clips || []).length === 1 ? "" : "s"}</small></span>
-          <span>${fmtDate(c.updated_at)}</span>
-        </div>`).join("")
-    : `<div class="locked">No cuts yet. Save one in the editor.</div>`;
+function renderAll(){
+  renderSummary();
+  renderFilms();
+  renderActivity();
+}
+
+/* ---------- actions ---------- */
+
+async function setStage(id, status){
+  const { error } = await sb.from("studios_projects")
+    .update({ status }).eq("id", id).eq("creator_id", user.id);
+  if (error){
+    toast("Couldn't update that film. Refresh and try again.", true);
+    return;
+  }
+  const f = films.find(x => x.id === id);
+  if (f) f.status = status;
+  toast(`Moved to ${label(status)}`);
+  renderAll();
+}
+
+function openModal(){
+  $("nTitle").value = "";
+  $("nGenre").value = "";
+  $("nLogline").value = "";
+  $("nType").value = "movie";
+  $("newModal").classList.add("open");
+  $("nTitle").focus();
+}
+function closeModal(){ $("newModal").classList.remove("open"); }
+
+async function createFilm(){
+  const title = $("nTitle").value.trim();
+  if (!title){ toast("Give your film a title first.", true); $("nTitle").focus(); return; }
+
+  $("nCreate").disabled = true;
+  const { data, error } = await sb.from("studios_projects").insert({
+    creator_id: user.id,
+    title,
+    genre: $("nGenre").value.trim(),
+    logline: $("nLogline").value.trim(),
+    content_type: $("nType").value,
+    status: "development",
+  }).select().single();
+  $("nCreate").disabled = false;
+
+  if (error){ toast("Couldn't create that film.", true); return; }
+  films.unshift({ ...data, studios_roles: [] });
+  closeModal();
+  toast("Film created");
+  renderAll();
 }
 
 /* ---------- events ---------- */
@@ -330,12 +464,23 @@ function renderSide(){
 $("tabs").addEventListener("click", e => {
   const btn = e.target.closest("button[data-f]");
   if (!btn) return;
-  statusFilter = btn.dataset.f;
+  filter = btn.dataset.f;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
   renderFilms();
 });
+
+$("films").addEventListener("change", e => {
+  const sel = e.target.closest(".stage-sel");
+  if (sel) setStage(sel.dataset.id, sel.value);
+});
+
 $("search").addEventListener("input", renderFilms);
 $("sort").addEventListener("change", renderFilms);
+$("newBtn").addEventListener("click", openModal);
+$("nCancel").addEventListener("click", closeModal);
+$("nCreate").addEventListener("click", createFilm);
+$("newModal").addEventListener("click", e => { if (e.target.id === "newModal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
 /* ---------- start ---------- */
 
@@ -343,11 +488,8 @@ async function init(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session){ location.href = "/login.html"; return; }
   user = session.user;
-
   await loadAll();
-  renderSummary();
-  renderFilms();
-  renderSide();
+  renderAll();
 }
 
 init();
