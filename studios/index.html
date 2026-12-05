@@ -32,12 +32,28 @@ button, input, textarea, select{ font:inherit; color:inherit; }
 button{ cursor:pointer; border:none; background:none; }
 button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
 
-/* Film strip */
-.film-strip{
-  height:22px; display:flex; align-items:center; justify-content:space-evenly;
-  background:#050403; border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);
+/* Intro: logo fades in, grows, then the welcome line appears */
+#intro{
+  position:fixed; inset:0; z-index:9000; background:#000; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px;
+  transition:opacity .9s ease;
 }
-.film-strip span{ width:10px; height:10px; border-radius:2px; background:#1c150d; border:1px solid var(--border); }
+#intro.hide{ opacity:0; pointer-events:none; }
+#introLogo{
+  width:220px; max-width:55vw; height:auto;
+  opacity:0; transform:scale(.6);
+  transition:opacity 1.6s ease, transform 2.6s cubic-bezier(.2,.7,.2,1);
+}
+#introLogo.in{ opacity:1; transform:scale(1); }
+#introLogo.big{ transform:scale(1.25); }
+#introText{
+  text-align:center; opacity:0; transform:translateY(8px);
+  transition:opacity 1.2s ease, transform 1.2s ease;
+  font-family:var(--font-display); font-size:clamp(22px,3.6vw,38px); color:var(--text); letter-spacing:.3px;
+}
+#introText.in{ opacity:1; transform:translateY(0); }
+#introName{ display:block; margin-top:10px; color:var(--gold); font-style:italic; font-size:.85em; }
+#introHint{ position:absolute; bottom:28px; font-size:12px; color:var(--muted-soft); letter-spacing:1px; }
 
 /* Top bar */
 .topbar{
@@ -59,7 +75,6 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
 
 .container{ max-width:1200px; margin:auto; padding:34px 24px 80px; }
 
-/* Banner after checkout */
 .banner{
   display:none; margin-bottom:24px; padding:14px 18px; border:1px solid var(--gold-end);
   border-radius:12px; color:var(--gold); font-size:14px;
@@ -102,7 +117,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
 .track.audio{ height:22px; }
 .audio-bar{ display:block; height:100%; border-radius:4px; background:linear-gradient(180deg,#3d5a4a,#233b2f); }
 
-/* Status strip: time left and plan */
+/* Status strip */
 .status-strip{
   display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
   background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 22px; margin-bottom:36px;
@@ -114,7 +129,6 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
 .plan-tag.plus{ background:#2a2314; color:var(--gold); }
 .status-strip a{ font-size:13px; font-weight:700; color:var(--gold); }
 
-/* Film strip divider and section heads */
 .section-label{ font-size:11px; letter-spacing:2.5px; color:var(--gold); text-transform:uppercase; font-weight:800; margin-bottom:18px; padding-top:40px; border-top:1px solid var(--border-soft); }
 
 /* Stats */
@@ -200,9 +214,24 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
 .btn.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; border:none; font-weight:800; }
 
 .loading-state{ text-align:center; color:var(--muted); padding:60px 0; grid-column:1/-1; }
+
+@media(max-width:860px){
+  .hero{ grid-template-columns:1fr; gap:36px; }
+  .stats{ grid-template-columns:1fr; }
+}
 </style>
 </head>
 <body>
+
+<!-- Intro: logo fades in, grows, then the welcome line -->
+<div id="intro" aria-label="Welcome">
+  <img id="introLogo" src="relvia-logo.png" alt="Relvia Studios logo">
+  <div id="introText">
+    <span>Welcome to Relvia Studios</span>
+    <span id="introName"></span>
+  </div>
+  <div id="introHint">Click to skip</div>
+</div>
 
 <script>
 (async () => {
@@ -223,7 +252,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
 
 <header class="topbar">
   <a class="brand" href="../index.html">
-    <svg width="34" height="34" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0b0b0b"/><g fill="none" stroke="#c9a24b" stroke-width="84"><path d="M300 780V250H540A140 140 0 0 1 540 530H300"/><path d="M500 530L680 780"/></g><g stroke="#c9a24b" stroke-width="40"><path d="M770 230V350"/><path d="M710 290H830"/></g></svg>
+    <img src="relvia-logo.png" alt="" width="34" height="34" style="border-radius:8px;" onerror="this.style.display='none'">
     <span class="brand-name">Relvia Studios</span>
   </a>
   <nav class="top-nav">
@@ -236,7 +265,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
   <button class="new-project-btn" id="newProjectBtn" type="button">+ New Project</button>
 </header>
 
-<div class="film-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="film-strip" style="height:22px;display:flex;align-items:center;justify-content:space-evenly;background:#050403;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);"><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span></div>
 
 <div class="container">
 
@@ -301,7 +330,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
   <div id="viewContainer"><div class="loading-state">Loading...</div></div>
 </div>
 
-<div class="film-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="film-strip" style="height:22px;display:flex;align-items:center;justify-content:space-evenly;background:#050403;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);"><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span></div>
 
 <footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 32px;font-size:12.5px;color:var(--muted-soft);">
   <span style="font-family:var(--font-display);font-style:italic;color:var(--text);font-size:15px;">Relvia Studios</span>
@@ -339,6 +368,39 @@ let selectedContentType = "movie";
 
 const $ = id => document.getElementById(id);
 
+/* ---------- intro ---------- */
+
+let introTimers = [];
+function endIntro(){
+  introTimers.forEach(clearTimeout);
+  const intro = $("intro");
+  if (!intro) return;
+  intro.classList.add("hide");
+  setTimeout(() => intro.remove(), 1000);
+  sessionStorage.setItem("relvia-intro-seen", "1");
+}
+
+function startIntro(){
+  if (sessionStorage.getItem("relvia-intro-seen") === "1"){
+    $("intro").remove();
+    return;
+  }
+  const logo = $("introLogo");
+  const text = $("introText");
+  introTimers = [
+    setTimeout(() => logo.classList.add("in"), 150),     // logo fades in
+    setTimeout(() => logo.classList.add("big"), 2000),   // R grows slowly
+    setTimeout(() => text.classList.add("in"), 2600),    // welcome line
+    setTimeout(endIntro, 6500),                          // fade out
+  ];
+  $("intro").addEventListener("click", endIntro);
+}
+
+function usernameFor(user){
+  const meta = user?.user_metadata || {};
+  return meta.username || meta.full_name || meta.name || (user?.email || "").split("@")[0] || "";
+}
+
 function escapeHtml(str){
   return String(str ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 }
@@ -349,10 +411,17 @@ function formatTime(s){
   return h > 0 ? `${h}h ${String(m).padStart(2,"0")}m` : `${m}m`;
 }
 
+/* ---------- page ---------- */
+
 async function initialize(){
+  startIntro();
+
   const { data: { session } } = await sb.auth.getSession();
   if (!session){ window.location.href = "/login.html"; return; }
   currentUser = session.user;
+
+  const name = usernameFor(currentUser);
+  if (name) $("introName").textContent = name;
 
   if (new URLSearchParams(location.search).get("upgraded") === "1"){
     const b = $("upgradeBanner");
