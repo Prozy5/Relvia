@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My films · Relvia Studios</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#050403; --card:#120e09; --card-2:#17110b; --border:#2a2018; --border-soft:#1c1610;
+  --gold-start:#f2c766; --gold-end:#b9832f; --gold:#e0b158;
+  --text:#f5f1ea; --soft:#d8d0c0; --muted:#a89e8f; --muted-soft:#6b6255;
+  --ok:#6fd08c; --busy:#ff8a8f; --info:#8fbde0; --rec:#e0574f;
+  --font-display:"Playfair Display",serif; --font-body:"Inter",sans-serif; --font-mono:"JetBrains Mono",monospace;
+}
+*{ margin:0; padding:0; box-sizing:border-box; font-family:var(--font-body); }
+body{ background:radial-gradient(ellipse 1000px 700px at 50% -10%, rgba(217,169,75,.12), transparent 60%), var(--bg); color:var(--text); min-height:100vh; }
+a{ text-decoration:none; color:inherit; }
+button, input, select{ font:inherit; color:inherit; }
+button{ cursor:pointer; border:none; background:none; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
+header{ position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:14px 24px; border-bottom:1px solid var(--border-soft); background:rgba(5,5,5,.85); backdrop-filter:blur(20px); }
+.head-left{ display:flex; align-items:center; gap:14px; }
+.title{ font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--gold); }
+.sub{ font-size:13px; color:var(--muted); }
+.btn{ height:40px; padding:0 18px; border-radius:10px; border:1px solid #3a3424; background:var(--card); font-size:14px; font-weight:700; display:inline-flex; align-items:center; }
+.btn:hover{ border-color:var(--gold); color:var(--gold); }
+.btn.gold{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; border:none; }
+.btn.small{ height:32px; padding:0 12px; font-size:12px; border-radius:8px; }
+
+main{ max-width:1200px; margin:0 auto; padding:28px 24px 72px; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; }
+@media(max-width:960px){ main{ grid-template-columns:1fr; } }
+
+.label{ font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--gold); font-weight:800; margin-bottom:12px; }
+
+.stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:24px; }
+.stat{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }
+.stat-label{ font-size:12px; color:var(--muted); letter-spacing:.4px; }
+.stat-num{ font-family:var(--font-mono); font-size:24px; color:var(--gold); margin-top:6px; font-variant-numeric:tabular-nums; }
+.stat-sub{ font-size:12px; color:var(--muted-soft); margin-top:4px; }
+.bar{ height:6px; background:#1c1610; border-radius:3px; margin-top:10px; overflow:hidden; }
+.bar > span{ display:block; height:100%; background:linear-gradient(90deg,var(--gold-start),var(--gold-end)); border-radius:3px; }
+.bar > span.full{ background:var(--busy); }
+
+.toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+.tabs{ display:flex; gap:4px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:4px; flex-wrap:wrap; }
+.tab{ height:32px; padding:0 12px; border-radius:8px; font-size:13px; font-weight:700; color:var(--muted); }
+.tab:hover{ color:var(--text); }
+.tab.active{ background:linear-gradient(135deg,var(--gold-start),var(--gold-end)); color:#000; }
+.search{ flex:1; min-width:180px; height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); font-size:14px; }
+.search:focus{ outline:none; border-color:var(--gold); }
+.sort{ height:40px; padding:0 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); font-size:13px; }
+
+.films{ display:flex; flex-direction:column; gap:10px; }
+.film{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 16px; align-items:center; transition:border-color .2s; }
+.film:hover{ border-color:var(--gold-end); }
+.film-title{ font-family:var(--font-display); font-size:19px; font-weight:600; }
+.film-meta{ font-size:13px; color:var(--muted); margin-top:4px; line-height:1.5; }
+.film-actions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.pill{ display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; padding:4px 10px; border-radius:999px; margin-right:6px; }
+.pill.development{ background:rgba(217,169,75,.15); color:var(--gold); }
+.pill.production{ background:rgba(224,87,79,.15); color:#f2a8a3; }
+.pill.post{ background:rgba(110,168,216,.15); color:var(--info); }
+.pill.released{ background:rgba(95,174,122,.15); color:#8fd1a8; }
+.pill.type{ background:#1c1c1c; color:var(--muted); }
+.empty{ text-align:center; color:var(--muted); padding:48px 20px; background:var(--card); border:1px dashed var(--border); border-radius:16px; }
+.empty h4{ font-family:var(--font-display); font-size:20px; color:var(--soft); margin-bottom:6px; font-weight:600; }
+
+aside{ display:flex; flex-direction:column; gap:12px; }
+.panel{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+.panel h3{ font-size:14px; font-weight:700; margin-bottom:10px; }
+.row{ display:flex; justify-content:space-between; gap:10px; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border-soft); }
+.row:last-child{ border-bottom:none; }
+.row small{ display:block; color:var(--muted); font-size:11px; font-family:var(--font-mono); margin-top:2px; }
+.row span:last-child{ color:var(--soft); text-align:right; }
+.locked{ font-size:13px; color:var(--muted); line-height:1.6; }
+.locked strong{ color:var(--soft); font-weight:700; display:block; margin-bottom:4px; }
+
+#toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:10px; display:none; z-index:50; }
+#toast.show{ display:block; }
+#toast.error{ color:var(--busy); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-left">
+    <a href="index.html" aria-label="Back to studios">
+      <svg width="30" height="30" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" fill="#0b0b0b"/><g fill="none" stroke="#c9a24b" stroke-width="84"><path d="M300 780V250H540A140 140 0 0 1 540 530H300"/><path d="M500 530L680 780"/></g><g stroke="#c9a24b" stroke-width="40"><path d="M770 230V350"/><path d="M710 290H830"/></g></svg>
+    </a>
+    <div>
+      <div class="title">My films</div>
+      <div class="sub">Everything you've made in Relvia Studios</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a class="btn" href="editor.html">Open editor</a>
+    <a class="btn gold" href="index.html#projects">New film</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Films</div><div class="stat-num" id="sFilms">—</div><div class="stat-sub" id="sFilmsSub"></div></div>
+      <div class="stat"><div class="stat-label">Takes saved</div><div class="stat-num" id="sTakes">—</div><div class="stat-sub">Recorded in sets</div></div>
+      <div class="stat"><div class="stat-label">Cuts</div><div class="stat-num" id="sCuts">—</div><div class="stat-sub">Saved in the editor</div></div>
+      <div class="stat"><div class="stat-label">Storage used</div><div class="stat-num" id="sStorage">—</div><div class="stat-sub" id="sStorageSub"></div><div class="bar"><span id="sBar" style="width:0%"></span></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-f="all" type="button">All</button>
+        <button class="tab" data-f="development" type="button">Development</button>
+        <button class="tab" data-f="production" type="button">Production</button>
+        <button class="tab" data-f="post" type="button">Post</button>
+        <button class="tab" data-f="released" type="button">Released</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Search your films">
+      <select class="sort" id="sort" aria-label="Sort films">
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="title">Title</option>
+      </select>
+    </div>
+
+    <div class="films" id="films"><div class="empty">Loading your films…</div></div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h3>Earnings</h3>
+      <div class="locked">
+        <strong>Not available yet</strong>
+        Earnings start once a film is released to Watch and people start watching. This page will show them then.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent takes</h3>
+      <div id="recentTakes"><div class="locked">Loading…</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent cuts</h3>
+      <div id="recentCuts"><div class="locked">Loading…</div></div>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script>
+const SUPABASE_URL = "https://nqcbhpqzzwjgkusfbexo.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xY2JocHF6endqZ2t1c2ZiZXhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNjY1NjEsImV4cCI6MjA5ODk0MjU2MX0.BphyIGT-X9ctYVvfYXw_ldo5XGguNv5j-zDiGBPrCVU";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const TAKE_LIMIT_BYTES = 524288000;   // matches the 500 MB cap in the database
+
+let user = null;
+let films = [];
+let takes = [];
+let cuts = [];
+let statusFilter = "all";
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+function toast(text, isError = false){
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.toggle("error", isError);
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+function fmtBytes(b){
+  b = Number(b) || 0;
+  if (b < 1024) return `${b} B`;
+  if (b < 1024**2) return `${(b/1024).toFixed(1)} KB`;
+  if (b < 1024**3) return `${(b/1024**2).toFixed(1)} MB`;
+  return `${(b/1024**3).toFixed(2)} GB`;
+}
+
+function fmtDur(s){
+  s = Math.max(0, Math.floor(Number(s) || 0));
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+}
+
+function fmtDate(iso){
+  return new Date(iso).toLocaleDateString([], { month:"short", day:"numeric", year:"numeric" });
+}
+
+function openRolesOf(p){
+  return (p.studios_roles || []).filter(r => !r.filled).length;
+}
+
+/* ---------- data ---------- */
+
+async function loadAll(){
+  const [projRes, takeRes, cutRes] = await Promise.all([
+    sb.from("studios_projects").select("*, studios_roles(id, filled)")
+      .eq("creator_id", user.id).order("created_at", { ascending: false }),
+    sb.from("studio_takes").select("id, title, duration_seconds, size_bytes, created_at")
+      .eq("user_id", user.id).order("created_at", { ascending: false }),
+    sb.from("studio_cuts").select("id, title, clips, updated_at")
+      .eq("user_id", user.id).order("updated_at", { ascending: false }),
+  ]);
+
+  if (projRes.error || takeRes.error || cutRes.error){
+    toast("Couldn't load everything. Refresh to try again.", true);
+  }
+  films = projRes.data || [];
+  takes = takeRes.data || [];
+  cuts = cutRes.data || [];
+}
+
+/* ---------- summary ---------- */
+
+function renderSummary(){
+  const counts = { development:0, production:0, post:0, released:0 };
+  films.forEach(f => { if (counts[f.status] !== undefined) counts[f.status]++; });
+  const inProgress = films.length - counts.released;
+
+  $("sFilms").textContent = films.length;
+  $("sFilmsSub").textContent = films.length
+    ? `${inProgress} in progress · ${counts.released} released`
+    : "Start your first film";
+
+  $("sTakes").textContent = takes.length;
+  $("sCuts").textContent = cuts.length;
+
+  const used = takes.reduce((sum, t) => sum + (Number(t.size_bytes) || 0), 0);
+  const pct = Math.min(100, (used / TAKE_LIMIT_BYTES) * 100);
+  $("sStorage").textContent = fmtBytes(used);
+  $("sStorageSub").textContent = `of ${fmtBytes(TAKE_LIMIT_BYTES)} for takes`;
+  $("sBar").style.width = `${pct}%`;
+  $("sBar").classList.toggle("full", pct >= 90);
+}
+
+/* ---------- films list ---------- */
+
+function visibleFilms(){
+  const q = $("search").value.trim().toLowerCase();
+  const sort = $("sort").value;
+
+  let list = films.filter(f => {
+    if (statusFilter !== "all" && f.status !== statusFilter) return false;
+    if (q){
+      const hay = `${f.title || ""} ${f.genre || ""} ${f.logline || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sort === "oldest") list = [...list].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  if (sort === "title") list = [...list].sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+  return list;
+}
+
+function renderFilms(){
+  const el = $("films");
+  const list = visibleFilms();
+
+  if (films.length === 0){
+    el.innerHTML = `
+      <div class="empty">
+        <h4>Start your first film</h4>
+        <p>Pick a title and a genre, then bring in your crew.</p>
+        <p style="margin-top:14px;"><a class="btn gold" href="index.html#projects">Create a film</a></p>
+      </div>`;
+    return;
+  }
+
+  if (list.length === 0){
+    el.innerHTML = `<div class="empty"><h4>Nothing matches</h4><p>Try another status, or clear the search.</p></div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(f => {
+    const roles = openRolesOf(f);
+    const type = f.content_type === "series" ? "Series" : "Film";
+    return `
+      <div class="film" data-id="${esc(f.id)}">
+        <div>
+          <div class="film-title">${esc(f.title)}</div>
+          <div class="film-meta">
+            <span class="pill ${esc(f.status)}">${esc(f.status || "development")}</span><span class="pill type">${type}</span>
+            ${esc(f.genre || "No genre")} · ${roles} open role${roles === 1 ? "" : "s"} · Started ${fmtDate(f.created_at)}
+          </div>
+        </div>
+        <div class="film-actions">
+          <a class="btn small" href="projects.html?id=${encodeURIComponent(f.id)}">Open</a>
+          <a class="btn small" href="editor.html">Edit cut</a>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* ---------- side panels ---------- */
+
+function renderSide(){
+  $("recentTakes").innerHTML = takes.length
+    ? takes.slice(0, 5).map(t => `
+        <div class="row">
+          <span>${esc(t.title)}<small>${fmtDate(t.created_at)}</small></span>
+          <span>${fmtDur(t.duration_seconds)}</span>
+        </div>`).join("")
+    : `<div class="locked">No takes yet. Record one in a set.</div>`;
+
+  $("recentCuts").innerHTML = cuts.length
+    ? cuts.slice(0, 5).map(c => `
+        <div class="row">
+          <span>${esc(c.title)}<small>${(c.clips || []).length} clip${(c.clips || []).length === 1 ? "" : "s"}</small></span>
+          <span>${fmtDate(c.updated_at)}</span>
+        </div>`).join("")
+    : `<div class="locked">No cuts yet. Save one in the editor.</div>`;
+}
+
+/* ---------- events ---------- */
+
+$("tabs").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-f]");
+  if (!btn) return;
+  statusFilter = btn.dataset.f;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+  renderFilms();
+});
+$("search").addEventListener("input", renderFilms);
+$("sort").addEventListener("change", renderFilms);
+
+/* ---------- start ---------- */
+
+async function init(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session){ location.href = "/login.html"; return; }
+  user = session.user;
+
+  await loadAll();
+  renderSummary();
+  renderFilms();
+  renderSide();
+}
+
+init();
+</script>
+</body>
+</html>
