@@ -215,6 +215,12 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
 
 .loading-state{ text-align:center; color:var(--muted); padding:60px 0; grid-column:1/-1; }
 
+.film-strip{
+  height:22px; display:flex; align-items:center; justify-content:space-evenly;
+  background:#050403; border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);
+}
+.film-strip span{ width:10px; height:10px; border-radius:2px; background:#1c150d; border:1px solid var(--border); }
+
 @media(max-width:860px){
   .hero{ grid-template-columns:1fr; gap:36px; }
   .stats{ grid-template-columns:1fr; }
@@ -256,16 +262,18 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
     <span class="brand-name">Relvia Studios</span>
   </a>
   <nav class="top-nav">
+    <a class="top-nav-item" href="my-films.html">My films</a>
     <a class="top-nav-item" href="editor.html">Editor</a>
     <a class="top-nav-item" href="lobby.html">Enter a set</a>
     <a class="top-nav-item" id="myProfileNavLink" href="#">My Profile</a>
     <a class="top-nav-item gold" href="upgrade.html">RelvStudio+</a>
     <a class="top-nav-item gold" href="../watch/index.html">Watch on Relvia →</a>
+    <a class="top-nav-item gold" id="managerNavLink" href="manager.html" hidden>Manager</a>
   </nav>
   <button class="new-project-btn" id="newProjectBtn" type="button">+ New Project</button>
 </header>
 
-<div class="film-strip" style="height:22px;display:flex;align-items:center;justify-content:space-evenly;background:#050403;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);"><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span></div>
+<div class="film-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
 <div class="container">
 
@@ -330,7 +338,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--gold); outline-of
   <div id="viewContainer"><div class="loading-state">Loading...</div></div>
 </div>
 
-<div class="film-strip" style="height:22px;display:flex;align-items:center;justify-content:space-evenly;background:#050403;border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);"><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span><span style="width:10px;height:10px;border-radius:2px;background:#1c150d;border:1px solid var(--border);"></span></div>
+<div class="film-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
 <footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 32px;font-size:12.5px;color:var(--muted-soft);">
   <span style="font-family:var(--font-display);font-style:italic;color:var(--text);font-size:15px;">Relvia Studios</span>
@@ -362,6 +370,9 @@ const SUPABASE_URL = "https://nqcbhpqzzwjgkusfbexo.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xY2JocHF6endqZ2t1c2ZiZXhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNjY1NjEsImV4cCI6MjA5ODk0MjU2MX0.BphyIGT-X9ctYVvfYXw_ldo5XGguNv5j-zDiGBPrCVU";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Resolves once with true (signed in) or false (signed out), so the intro knows where to send people.
+const sessionReady = sb.auth.getSession().then(({ data: { session } }) => !!session);
+
 let currentUser = null;
 let allOpenProjects = [];
 let selectedContentType = "movie";
@@ -371,13 +382,21 @@ const $ = id => document.getElementById(id);
 /* ---------- intro ---------- */
 
 let introTimers = [];
+
 function endIntro(){
+  if (window.__introEnding) return;
+  window.__introEnding = true;
   introTimers.forEach(clearTimeout);
   const intro = $("intro");
   if (!intro) return;
-  intro.classList.add("hide");
-  setTimeout(() => intro.remove(), 1000);
   sessionStorage.setItem("relvia-intro-seen", "1");
+  intro.classList.add("hide");
+  sessionReady.then(signedIn => {
+    setTimeout(() => {
+      intro.remove();
+      if (signedIn) location.href = "my-films.html";
+    }, 1000);
+  });
 }
 
 function startIntro(){
@@ -391,7 +410,7 @@ function startIntro(){
     setTimeout(() => logo.classList.add("in"), 150),     // logo fades in
     setTimeout(() => logo.classList.add("big"), 2000),   // R grows slowly
     setTimeout(() => text.classList.add("in"), 2600),    // welcome line
-    setTimeout(endIntro, 6500),                          // fade out
+    setTimeout(endIntro, 6500),                          // ends and redirects
   ];
   $("intro").addEventListener("click", endIntro);
 }
@@ -422,6 +441,10 @@ async function initialize(){
 
   const name = usernameFor(currentUser);
   if (name) $("introName").textContent = name;
+
+  // Admins get a Manager link in the nav. Everyone else doesn't see it.
+  const { data: isAdmin } = await sb.rpc("is_studio_admin");
+  if (isAdmin === true) $("managerNavLink").hidden = false;
 
   if (new URLSearchParams(location.search).get("upgraded") === "1"){
     const b = $("upgradeBanner");
